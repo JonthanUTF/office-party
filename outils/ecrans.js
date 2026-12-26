@@ -8,6 +8,7 @@ let marque = ''; if (fs.existsSync(jeu)) {
     if (u === '/') { const h = c.toString('utf8'), a = '<script type="module" src="/app.js"></script>'; if (!h.includes(a)) throw new Error('index.html a change'); c = h.replace(a, '<script type="module" src="/natif.js"></script>').replace('</head>', '<link rel="stylesheet" href="/accueil.css">\n</head>').replace(/<title>.*?<\/title>/, '<title>Office Party</title>'); }
     fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, c); n++;
   }
+  const fd = path.join(ici, 'src/demo.json'), d = JSON.parse(fs.readFileSync(fd, 'utf8')); d.salut.catalogue = JSON.parse(fs.readFileSync(path.join(ici, '../godot/data/avatar.json'), 'utf8')); fs.writeFileSync(fd, JSON.stringify(d));      // « Essayer sans PC » : toujours les coupes et tenues du jeu
   console.log(n, 'ecrans copies');
 } else console.log('jeu PC absent : on garde les ecrans deja copies');
 fs.copyFileSync(path.join(ici, 'src/accueil.css'), path.join(www, 'accueil.css'));
