@@ -5,8 +5,9 @@ import { Pont } from '../pont/dist/index.js';
 import { lireAdresse } from './adresse.js';
 import { Demo } from './demo.js';
 
+let echec = '';
 const lire = () => { try { return lireAdresse(localStorage.getItem('upg_pc') || ''); } catch { return null; } };
-let demo = false, pc = lire(), numero = 0, lancee = false, premier = true, depuis = 0; const prises = new Map();
+let demo = false, pc = lire(), numero = 0, lancee = false, lanceeA = 0, premier = true, depuis = 0; const prises = new Map();
 
 // ---------------------------------------------------------------- une prise se comporte comme un WebSocket du navigateur
 class Prise {
@@ -18,9 +19,9 @@ class Prise {
   close() { if (this.readyState > 1) return; this.readyState = 3; prises.delete(this.id); if (this.id === numero) Pont.fermer(); }
 }
 function fermee(s) { if (s.readyState === 3) return; s.readyState = 3; prises.delete(s.id); depuis = depuis || Date.now(); if (s.onclose) s.onclose({}); }
-Pont.addListener('ouvert', ({ id }) => { const s = prises.get(id); if (!s) return; s.readyState = 1; depuis = 0; secours.hidden = true; if (s.onopen) s.onopen({}); });
+Pont.addListener('ouvert', ({ id }) => { const s = prises.get(id); if (!s) return; s.readyState = 1; depuis = 0; echec = ''; secours.hidden = panne.hidden = true; if (s.onopen) s.onopen({}); });
 Pont.addListener('message', ({ id, d }) => { if (d === '{"t":"version"}') { vieille.hidden = false; setTimeout(() => { vieille.hidden = true; }, 9000); return; } const s = prises.get(id); if (s && s.onmessage) s.onmessage({ data: d }); });
-Pont.addListener('ferme', ({ id }) => { const s = prises.get(id); if (s) fermee(s); });
+Pont.addListener('ferme', ({ id, raison }) => { const s = prises.get(id); if (!s) return; if (!s.readyState) { echec = String(raison || ''); expliquer(); } fermee(s); });
 
 let ecoute = null;
 Pont.addListener('son', ({ d, hz }) => { if (!ecoute) return; const b = atob(d), o = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); ecoute(new Int16Array(o.buffer), hz); });
@@ -35,17 +36,23 @@ Object.defineProperty(navigator, 'vibrate', { configurable: true, value: m => { 
 const el = (n, p = {}, ...e) => { const x = Object.assign(document.createElement(n), p); x.append(...e); return x; };
 const dit = el('p', { id: 'acc_dit' }), scan = el('button', { type: 'button', className: 'gros' }, 'Scanner le QR code'), encore = el('button', { type: 'button', className: 'gros second' }, 'Rejoindre la dernière partie'), seul = el('button', { type: 'button', id: 'seul' }, 'Essayer sans PC');
 const accueil = el('section', { id: 'accueil' }, el('h1', { className: 'titre' }, el('img', { src: '/jeux/ui/logo.webp', alt: 'Ultimate super realistic office simulator party game' })), el('div', { className: 'bas' }, dit, scan, encore, seul));
-const secours = el('button', { type: 'button', id: 'changer', hidden: true }, 'Changer de partie'); const vieille = el('button', { type: 'button', id: 'vieille', hidden: true, onclick: () => { vieille.hidden = true; } }, "L'app et le jeu n'ont pas la même version. Si ça bloque, mets l'app à jour."); document.body.append(accueil, secours, vieille);
-function montrer(texte = '', erreur = false) { accueil.hidden = false; secours.hidden = true; encore.hidden = !pc; dit.textContent = texte || 'Lance le jeu sur le PC, puis scanne le code affiché sur la télé.'; dit.classList.toggle('erreur', erreur); }
+const secours = el('button', { type: 'button', id: 'changer', hidden: true }, 'Changer de partie'); const vieille = el('button', { type: 'button', id: 'vieille', hidden: true, onclick: () => { vieille.hidden = true; } }, "L'app et le jeu n'ont pas la même version. Si ça bloque, mets l'app à jour."); const panne = el('section', { id: 'panne', hidden: true }), panneDit = el('p'), panneDetail = el('small'); panne.append(panneDit, panneDetail); document.body.append(accueil, secours, vieille, panne);
+/** Le PC ne repond pas : dire quoi verifier, et la raison exacte en petit (a lire au developpeur) */
+function expliquer() {
+  if (!depuis || Date.now() - depuis < 6000 || demo || !accueil.hidden) { panne.hidden = true; return; }
+  panneDit.textContent = /empreinte|PC du QR|CertificateException|certificat/i.test(echec) ? "Ce QR code n'est plus le bon. Appuie sur « Changer de partie » et scanne celui affiché en ce moment sur la télé." : "Le PC ne répond pas. Mets le téléphone sur le même Wi-Fi que le PC (pas un Wi-Fi invité), coupe le VPN s'il y en a un, et garde le jeu ouvert.";
+  panneDetail.textContent = `${pc ? pc.hote : ''} ${echec || 'aucune réponse'}`.trim(); panne.hidden = false;
+}
+function montrer(texte = '', erreur = false) { panne.hidden = true; accueil.hidden = false; secours.hidden = true; encore.hidden = !pc; dit.textContent = texte || 'Lance le jeu sur le PC, puis scanne le code affiché sur la télé.'; dit.classList.toggle('erreur', erreur); }
 /** L'adresse vient d'un QR code ou d'un lien : elle est controlee avant de servir */
 function choisir(texte) {
   const a = lireAdresse(texte); if (!a) return montrer("Ce n'est pas le QR code du jeu. Scanne celui affiché sur la télé.", true);
   const change = !pc || pc.hote !== a.hote || pc.empreinte !== a.empreinte; pc = a; localStorage.setItem('upg_pc', texte); jouer(change);
 }
 async function jouer(change) {
-  accueil.hidden = true; depuis = Date.now(); Pont.eveiller({ oui: true });
-  if (lancee) { if (change || !prises.size) location.reload(); return; }      // la page repart de zero sur le nouveau PC
-  lancee = true; await import('/app.js');
+  accueil.hidden = true; depuis = Date.now(); echec = ''; Pont.eveiller({ oui: true });
+  if (lancee) { if (change || demo || (!prises.size && Date.now() - lanceeA > 4000)) location.reload(); return; }      // la page repart de zero sur le nouveau PC
+  lancee = true; lanceeA = Date.now(); await import('/app.js');
 }
 scan.onclick = async () => {
   scan.disabled = true;
@@ -56,7 +63,7 @@ scan.onclick = async () => {
 seul.onclick = () => { demo = true; document.body.append(el('button', { type: 'button', id: 'quitter', onclick: () => secours.onclick() }, 'Quitter')); jouer(false); };
 encore.onclick = () => jouer(false);
 secours.onclick = () => { sessionStorage.setItem('upg_accueil', '1'); location.reload(); };
-setInterval(() => { secours.hidden = !(!demo && lancee && accueil.hidden && depuis && Date.now() - depuis > 6000); }, 500);      // PC introuvable : on peut revenir a l'accueil
+setInterval(() => { secours.hidden = !(!demo && lancee && accueil.hidden && depuis && Date.now() - depuis > 6000); expliquer(); }, 500);      // PC introuvable : on peut revenir a l'accueil
 App.addListener('appUrlOpen', ({ url }) => choisir(url)); App.addListener('backButton', () => App.minimizeApp());
 
 const lien = premier && !sessionStorage.getItem('upg_lien') ? await App.getLaunchUrl().catch(() => null) : null; premier = false;

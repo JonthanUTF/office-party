@@ -1,6 +1,13 @@
 package party.office.pont;
 
+import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.LinkProperties;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.RouteInfo;
 import android.util.Base64;
+import java.net.InetAddress;
 import java.net.Proxy;
 import java.net.URI;
 import java.security.MessageDigest;
@@ -28,7 +35,23 @@ final class Lien extends WebSocketListener {
     private WebSocket ws;
     private boolean fini = false;
 
-    Lien(URI u, String empreinte, Dire dire) {
+    /** Le reseau (Wi-Fi ou cable) qui mene au PC. Sans ca, un telephone avec un VPN, ou qui prefere la 4G, cherche le PC sur Internet et attend sans fin. */
+    static Network reseau(Context c, String hote) {
+        try {
+            ConnectivityManager m = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+            InetAddress a = InetAddress.getByName(hote); // deja une adresse en chiffres : aucune recherche de nom
+            for (Network n : m.getAllNetworks()) {
+                NetworkCapabilities q = m.getNetworkCapabilities(n);
+                LinkProperties l = m.getLinkProperties(n);
+                if (q == null || l == null || q.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) continue;
+                if (!q.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && !q.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) continue;
+                for (RouteInfo r : l.getRoutes()) if (!r.isDefaultRoute() && r.matches(a)) return n;
+            }
+        } catch (Exception ignore) {}
+        return null;
+    }
+
+    Lien(URI u, String empreinte, Network reseau, Dire dire) {
         this.dire = dire;
         try {
             X509TrustManager m = new X509TrustManager() {
@@ -55,12 +78,13 @@ final class Lien extends WebSocketListener {
             };
             SSLContext s = SSLContext.getInstance("TLS");
             s.init(null, new TrustManager[] { m }, null);
-            client = new OkHttpClient.Builder()
+            OkHttpClient.Builder k = new OkHttpClient.Builder()
                 .sslSocketFactory(s.getSocketFactory(), m)
                 .hostnameVerifier((hote, session) -> hote.equals(u.getHost())) // l'identite est deja prouvee par l'empreinte
                 .proxy(Proxy.NO_PROXY)
-                .connectTimeout(6, TimeUnit.SECONDS)
-                .build();
+                .connectTimeout(6, TimeUnit.SECONDS);
+            if (reseau != null) k.socketFactory(reseau.getSocketFactory());
+            client = k.build();
             Request q = new Request.Builder().url(u.toString()).header("Origin", "https://" + u.getHost() + ":" + u.getPort()).build();
             ws = client.newWebSocket(q, this);
         } catch (Exception e) {
@@ -128,6 +152,8 @@ final class Lien extends WebSocketListener {
 
     @Override
     public void onFailure(WebSocket w, Throwable e, Response r) {
-        finir(String.valueOf(e.getMessage()));
+        Throwable c = e;
+        while (c.getCause() != null && c.getCause() != c) c = c.getCause();
+        finir((r != null ? "HTTP " + r.code() + " " : "") + c.getClass().getSimpleName() + " " + c.getMessage());
     }
 }

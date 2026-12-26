@@ -2,6 +2,7 @@ package party.office.pont;
 
 import android.Manifest;
 import android.content.Context;
+import android.net.Network;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.VibrationEffect;
@@ -25,6 +26,7 @@ public class PontPlugin extends Plugin {
     private final Handler fil = new Handler(Looper.getMainLooper());
     private final Micro micro = new Micro();
     private Lien lien;
+    private boolean parLeWifi = true; // un essai sur deux sans forcer le reseau, au cas ou
 
     @PluginMethod
     public void connecter(PluginCall call) {
@@ -43,8 +45,11 @@ public class PontPlugin extends Plugin {
         }
         fil.post(() -> {
             if (lien != null) lien.fermer();
-            lien = new Lien(u, empreinte, (nom, cle, valeur) ->
+            Network reseau = parLeWifi ? Lien.reseau(getContext(), u.getHost()) : null;
+            parLeWifi = !parLeWifi;
+            lien = new Lien(u, empreinte, reseau, (nom, cle, valeur) ->
                 fil.post(() -> {
+                    if ("ouvert".equals(nom)) parLeWifi = reseau != null; // ce chemin marche : on le garde
                     JSObject o = new JSObject();
                     o.put("id", id);
                     if (cle != null) o.put(cle, valeur);

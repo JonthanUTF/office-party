@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 45
     env:
       NUMERO: ${{ github.run_number }}
-      VERSION: 0.1.${{ github.run_number }}
+      VERSION: 0.2.0      # fixe : Apple ne reverifie pas tout a chaque envoi de la meme version, seul le numero de fabrication monte
       EQUIPE: ${{ secrets.APPLE_EQUIPE }}
     steps:
       - uses: actions/checkout@v4

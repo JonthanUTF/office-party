@@ -30453,6 +30453,7 @@ var Demo = class {
 };
 
 // src/natif.js
+var echec = "";
 var lire = () => {
   try {
     return lireAdresse(localStorage.getItem("upg_pc") || "");
@@ -30464,6 +30465,7 @@ var demo = false;
 var pc = lire();
 var numero = 0;
 var lancee = false;
+var lanceeA = 0;
 var premier = true;
 var depuis = 0;
 var prises = /* @__PURE__ */ new Map();
@@ -30472,7 +30474,7 @@ var Prise = class {
     this.readyState = 0;
     this.id = ++numero;
     prises.set(this.id, this);
-    Pont.connecter({ id: this.id, url: `wss://${pc.hote}/ws${"?app=1c7f6859daf0"}`, empreinte: pc.empreinte }).catch((e) => fermee(this, String(e)));
+    Pont.connecter({ id: this.id, url: `wss://${pc.hote}/ws${"?app=18e3ad59db96"}`, empreinte: pc.empreinte }).catch((e) => fermee(this, String(e)));
   }
   send(d) {
     if (this.readyState === 1) Pont.envoyer({ d });
@@ -30496,7 +30498,8 @@ Pont.addListener("ouvert", ({ id }) => {
   if (!s) return;
   s.readyState = 1;
   depuis = 0;
-  secours.hidden = true;
+  echec = "";
+  secours.hidden = panne.hidden = true;
   if (s.onopen) s.onopen({});
 });
 Pont.addListener("message", ({ id, d }) => {
@@ -30510,9 +30513,14 @@ Pont.addListener("message", ({ id, d }) => {
   const s = prises.get(id);
   if (s && s.onmessage) s.onmessage({ data: d });
 });
-Pont.addListener("ferme", ({ id }) => {
+Pont.addListener("ferme", ({ id, raison }) => {
   const s = prises.get(id);
-  if (s) fermee(s);
+  if (!s) return;
+  if (!s.readyState) {
+    echec = String(raison || "");
+    expliquer();
+  }
+  fermee(s);
 });
 var ecoute = null;
 Pont.addListener("son", ({ d, hz }) => {
@@ -30555,8 +30563,22 @@ var secours = el("button", { type: "button", id: "changer", hidden: true }, "Cha
 var vieille = el("button", { type: "button", id: "vieille", hidden: true, onclick: () => {
   vieille.hidden = true;
 } }, "L'app et le jeu n'ont pas la m\xEAme version. Si \xE7a bloque, mets l'app \xE0 jour.");
-document.body.append(accueil, secours, vieille);
+var panne = el("section", { id: "panne", hidden: true });
+var panneDit = el("p");
+var panneDetail = el("small");
+panne.append(panneDit, panneDetail);
+document.body.append(accueil, secours, vieille, panne);
+function expliquer() {
+  if (!depuis || Date.now() - depuis < 6e3 || demo || !accueil.hidden) {
+    panne.hidden = true;
+    return;
+  }
+  panneDit.textContent = /empreinte|PC du QR|CertificateException|certificat/i.test(echec) ? "Ce QR code n'est plus le bon. Appuie sur \xAB Changer de partie \xBB et scanne celui affich\xE9 en ce moment sur la t\xE9l\xE9." : "Le PC ne r\xE9pond pas. Mets le t\xE9l\xE9phone sur le m\xEAme Wi-Fi que le PC (pas un Wi-Fi invit\xE9), coupe le VPN s'il y en a un, et garde le jeu ouvert.";
+  panneDetail.textContent = `${pc ? pc.hote : ""} ${echec || "aucune r\xE9ponse"}`.trim();
+  panne.hidden = false;
+}
 function montrer(texte = "", erreur = false) {
+  panne.hidden = true;
   accueil.hidden = false;
   secours.hidden = true;
   encore.hidden = !pc;
@@ -30574,12 +30596,14 @@ function choisir(texte) {
 async function jouer(change) {
   accueil.hidden = true;
   depuis = Date.now();
+  echec = "";
   Pont.eveiller({ oui: true });
   if (lancee) {
-    if (change || !prises.size) location.reload();
+    if (change || demo || !prises.size && Date.now() - lanceeA > 4e3) location.reload();
     return;
   }
   lancee = true;
+  lanceeA = Date.now();
   await import("/app.js");
 }
 scan.onclick = async () => {
@@ -30604,6 +30628,7 @@ secours.onclick = () => {
 };
 setInterval(() => {
   secours.hidden = !(!demo && lancee && accueil.hidden && depuis && Date.now() - depuis > 6e3);
+  expliquer();
 }, 500);
 App.addListener("appUrlOpen", ({ url }) => choisir(url));
 App.addListener("backButton", () => App.minimizeApp());
