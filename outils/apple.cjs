@@ -1,0 +1,14 @@
+// Pose la cle Apple dans les secrets GitHub et enregistre l'identifiant de l'app. N'affiche jamais la cle. node outils/apple.cjs <dossier des cles> [--poser]
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), { execFileSync } = require('child_process');
+const dossier = process.argv[2], DEPOT = 'JonthanUTF/office-party', APP = 'party.superrealisticoffice.telephone';
+const cle = fs.readdirSync(dossier).filter(f => /^AuthKey_[A-Z0-9]+\.p8$/.test(f)); if (cle.length !== 1) { console.log(`ECHEC il faut un seul fichier AuthKey_XXXX.p8 dans le dossier (${cle.length} trouve)`); process.exit(1); }
+const id = cle[0].slice(8, -3), p8 = fs.readFileSync(path.join(dossier, cle[0]), 'utf8'), lu = Object.fromEntries(fs.readFileSync(path.join(dossier, 'apple.txt'), 'utf8').split(/\r?\n/).filter(l => /^\w+\s*=/.test(l)).map(l => l.split('=').map(x => x.trim())));
+if (!/^[0-9a-f-]{36}$/i.test(lu.EMETTEUR || '') || !/^[A-Z0-9]{10}$/.test(lu.EQUIPE || '')) { console.log('ECHEC apple.txt : EMETTEUR (36 caracteres) ou EQUIPE (10 caracteres) absent ou mal recopie'); process.exit(1); }
+const b = o => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url'), s = Math.floor(Date.now() / 1000), corps = b({ alg: 'ES256', kid: id, typ: 'JWT' }) + '.' + b({ iss: lu.EMETTEUR, iat: s, exp: s + 600, aud: 'appstoreconnect-v1' }), jeton = corps + '.' + crypto.sign('sha256', Buffer.from(corps), { key: p8, dsaEncoding: 'ieee-p1363' }).toString('base64url');
+const api = async (m, u, c) => { const r = await fetch('https://api.appstoreconnect.apple.com/v1/' + u, { method: m, headers: { authorization: 'Bearer ' + jeton, 'content-type': 'application/json' }, body: c && JSON.stringify(c) }), j = await r.json().catch(() => ({})); if (!r.ok) throw Error(`${m} ${u.split('?')[0]} : ${r.status} ${(j.errors || []).map(e => e.detail || e.title).join(' / ')}`); return j; };
+(async () => {
+  const l = await api('GET', 'bundleIds?filter[identifier]=' + APP); console.log('ok    la cle Apple est acceptee'); let i = l.data.find(x => x.attributes.identifier === APP);
+  if (!i && process.argv.includes('--poser')) { await api('POST', 'bundleIds', { data: { type: 'bundleIds', attributes: { identifier: APP, name: 'Office Party', platform: 'IOS' } } }); i = true; } console.log(i ? 'ok    identifiant enregistre' : 'a faire : identifiant pas encore enregistre');
+  const a = await api('GET', 'apps?filter[bundleId]=' + APP); console.log(a.data.length ? 'ok    fiche de l\'app creee' : 'a faire : fiche de l\'app a creer dans App Store Connect');
+  if (process.argv.includes('--poser')) for (const [n, v] of Object.entries({ APPLE_CLE_P8: p8, APPLE_CLE_ID: id, APPLE_EMETTEUR: lu.EMETTEUR, APPLE_EQUIPE: lu.EQUIPE })) { execFileSync('gh', ['secret', 'set', n, '-R', DEPOT], { input: v, stdio: ['pipe', 'ignore', 'inherit'] }); console.log('ok    secret pose :', n); }
+})().catch(e => { console.log('ECHEC', e.message); process.exit(1); });
