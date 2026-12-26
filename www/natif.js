@@ -30350,6 +30350,1735 @@ function lireAdresse(texte) {
   return prive && port > 0 && port < 65536 ? { hote: `${ip}:${port}`, empreinte: m[3] } : null;
 }
 
+// src/demo.json
+var demo_default = {
+  salut: {
+    catalogue: {
+      couleurs: {
+        hair: [
+          "#2a2430",
+          "#4b3226",
+          "#704832",
+          "#a8683a",
+          "#e0b04c",
+          "#d9482f",
+          "#b9b7c2",
+          "#d94f8a",
+          "#7b55c7",
+          "#3a8fd0"
+        ],
+        vetements: [
+          "#fafaf7",
+          "#2f3550",
+          "#465492",
+          "#3a7bd5",
+          "#35b6b0",
+          "#3fa65a",
+          "#a8cf45",
+          "#f6c448",
+          "#f0823a",
+          "#e23a4a",
+          "#ee7fb0",
+          "#7850aa",
+          "#8a5a3c",
+          "#8b8f9c"
+        ]
+      },
+      difficultes: {
+        femme_autre: {
+          effets: [
+            "Face au Boss, il faudra faire deux 6 d'affil\xE9e",
+            "30\xA0% de points en moins toute la partie"
+          ],
+          jauge: 1,
+          titre: "Tr\xE8s difficile"
+        },
+        femme_blanche: {
+          effets: [
+            "Face au Boss, il faudra faire un 6",
+            "30\xA0% de points en moins toute la partie"
+          ],
+          jauge: 0.64,
+          titre: "Difficile"
+        },
+        homme_autre: {
+          effets: [
+            "Face au Boss, il faudra faire un 6"
+          ],
+          jauge: 0.52,
+          titre: "Difficile"
+        },
+        homme_blanche: {
+          effets: [
+            "Embauch\xE9 d\xE8s son arriv\xE9e dans le bureau du Boss"
+          ],
+          jauge: 0.08,
+          titre: "Facile"
+        }
+      },
+      expression: [
+        {
+          id: "neutral",
+          nom: "Neutre"
+        },
+        {
+          id: "happy",
+          nom: "Content"
+        },
+        {
+          id: "determined",
+          nom: "Motiv\xE9"
+        },
+        {
+          id: "smug",
+          nom: "Malin"
+        },
+        {
+          id: "cheeky",
+          nom: "Taquin"
+        },
+        {
+          id: "embarrassed",
+          nom: "G\xEAn\xE9"
+        },
+        {
+          id: "surprised",
+          nom: "Surpris"
+        },
+        {
+          id: "sleepy",
+          nom: "Fatigu\xE9"
+        },
+        {
+          id: "sad",
+          nom: "Triste"
+        },
+        {
+          id: "angry",
+          nom: "F\xE2ch\xE9"
+        }
+      ],
+      genres: [
+        {
+          id: "homme",
+          nom: "Homme"
+        },
+        {
+          id: "femme",
+          nom: "Femme"
+        }
+      ],
+      glasses: [
+        {
+          id: "none",
+          nom: "Sans"
+        },
+        {
+          id: "round",
+          nom: "Rondes"
+        },
+        {
+          id: "square",
+          nom: "Carr\xE9es"
+        }
+      ],
+      hair: [
+        {
+          id: "short",
+          nom: "Court"
+        },
+        {
+          id: "spiky",
+          nom: "H\xE9riss\xE9"
+        },
+        {
+          id: "bob",
+          nom: "Carr\xE9"
+        },
+        {
+          id: "bun",
+          nom: "Chignon"
+        },
+        {
+          id: "curly",
+          nom: "Boucl\xE9"
+        },
+        {
+          id: "ponytail",
+          nom: "Queue"
+        },
+        {
+          id: "quiff",
+          nom: "Banane"
+        },
+        {
+          id: "none",
+          nom: "Chauve"
+        }
+      ],
+      nom_max: 16,
+      noms_couleurs: {
+        hair: "Cheveux",
+        jacket: "Veste",
+        pants: "Pantalon",
+        skirt: "Jupe",
+        tie: "Cravate",
+        top: "Haut"
+      },
+      note: "Catalogue du createur de personnage : source unique. Le PC l'envoie au telephone et refuse tout ce qui n'y est pas. Contrat : docs/AVATAR.md",
+      outfit: [
+        {
+          couleurs: [
+            "top",
+            "tie",
+            "pants"
+          ],
+          id: "shirt_tie",
+          nom: "Chemise"
+        },
+        {
+          couleurs: [
+            "jacket",
+            "top",
+            "tie",
+            "pants"
+          ],
+          id: "blazer",
+          nom: "Veste"
+        },
+        {
+          couleurs: [
+            "top",
+            "pants"
+          ],
+          id: "sweater",
+          nom: "Pull"
+        },
+        {
+          couleurs: [
+            "top",
+            "pants"
+          ],
+          id: "polo",
+          nom: "Polo"
+        },
+        {
+          couleurs: [
+            "top",
+            "skirt"
+          ],
+          id: "skirt",
+          nom: "Jupe"
+        }
+      ],
+      peaux: [
+        {
+          blanche: true,
+          hex: "#fbdcc6",
+          id: "p1"
+        },
+        {
+          blanche: true,
+          hex: "#f3c6a2",
+          id: "p2"
+        },
+        {
+          blanche: false,
+          hex: "#dca878",
+          id: "p3"
+        },
+        {
+          blanche: false,
+          hex: "#b97f52",
+          id: "p4"
+        },
+        {
+          blanche: false,
+          hex: "#8a5637",
+          id: "p5"
+        },
+        {
+          blanche: false,
+          hex: "#5a3822",
+          id: "p6"
+        }
+      ],
+      teintes: [
+        {
+          cheveux: "#c92636",
+          fonce: "#9c1f2c",
+          hex: "#e23a4a",
+          nom: "Rouge"
+        },
+        {
+          cheveux: "#2b66ba",
+          fonce: "#1f4a8a",
+          hex: "#3a7bd5",
+          nom: "Bleu"
+        },
+        {
+          cheveux: "#eaa911",
+          fonce: "#a8740a",
+          hex: "#f0b323",
+          nom: "Jaune"
+        },
+        {
+          cheveux: "#2f8f4a",
+          fonce: "#1f6b35",
+          hex: "#3fa65a",
+          nom: "Vert"
+        },
+        {
+          cheveux: "#6a429c",
+          fonce: "#4a2b72",
+          hex: "#7850aa",
+          nom: "Violet"
+        },
+        {
+          cheveux: "#e06c22",
+          fonce: "#a84c12",
+          hex: "#f0823a",
+          nom: "Orange"
+        },
+        {
+          cheveux: "#1f918a",
+          fonce: "#14655f",
+          hex: "#28a8a0",
+          nom: "Turquoise"
+        },
+        {
+          cheveux: "#d64a89",
+          fonce: "#9c2f62",
+          hex: "#e0609a",
+          nom: "Rose"
+        }
+      ]
+    },
+    config: {
+      badge: true,
+      colors: {
+        hair: "#c92636",
+        jacket: "#e23a4a",
+        pants: "#2f3550",
+        skirt: "#9c1f2c",
+        tie: "#fafaf7",
+        top: "#e23a4a"
+      },
+      expression: "neutral",
+      genre: "homme",
+      glasses: "none",
+      hair: "short",
+      nom: "",
+      outfit: "shirt_tie",
+      peau: "p1",
+      teinte: 0
+    },
+    couleur: "#e23a4a",
+    place: 0,
+    t: "salut"
+  },
+  etat: {
+    attend: [],
+    difficulte: "homme_blanche",
+    nom: "Lou",
+    passer: null,
+    pause: false,
+    phase: "partie",
+    pret: true,
+    prets: 2,
+    prises: [
+      1
+    ],
+    t: "etat",
+    teinte: 0,
+    total: 2,
+    tour: null
+  },
+  jeux: [
+    {
+      essai: {
+        adversaires: [],
+        allies: [],
+        attend: [
+          "Lou",
+          "Sam"
+        ],
+        besoins: [],
+        camp: 0,
+        code: "M09-1",
+        essai: 1,
+        etape: "presentation",
+        format: "F1",
+        ia: false,
+        manette: {
+          aide: "Tape vite, mais laisse-toi respirer",
+          boutons: [
+            "SOUFFLE !"
+          ],
+          couleurs: [
+            "#e23a4a"
+          ],
+          orientation: "portrait",
+          type: "BOUTONS"
+        },
+        nom: "Gonfle !",
+        pret: false,
+        prets: 0,
+        regle: "Tape vite : le premier ballon qui \xE9clate gagne.",
+        seul: false,
+        symbole: "rond",
+        total: 2,
+        vue: {}
+      },
+      compte: {
+        adversaires: [],
+        allies: [],
+        attend: [],
+        besoins: [],
+        camp: 0,
+        code: "M09-1",
+        etape: "compte",
+        format: "F1",
+        ia: false,
+        manette: {
+          aide: "Tape vite, mais laisse-toi respirer",
+          boutons: [
+            "SOUFFLE !"
+          ],
+          couleurs: [
+            "#e23a4a"
+          ],
+          orientation: "portrait",
+          type: "BOUTONS"
+        },
+        nom: "Gonfle !",
+        pret: true,
+        prets: 2,
+        regle: "Tape vite : le premier ballon qui \xE9clate gagne.",
+        seul: false,
+        symbole: "rond",
+        total: 2,
+        vue: {}
+      },
+      jeu: {
+        adversaires: [],
+        allies: [],
+        attend: [],
+        besoins: [],
+        camp: 0,
+        code: "M09-1",
+        etape: "jeu",
+        format: "F1",
+        ia: false,
+        manette: {
+          aide: "Tape vite, mais laisse-toi respirer",
+          boutons: [
+            "SOUFFLE !"
+          ],
+          couleurs: [
+            "#e23a4a"
+          ],
+          orientation: "portrait",
+          type: "BOUTONS"
+        },
+        nom: "Gonfle !",
+        pret: true,
+        prets: 2,
+        regle: "Tape vite : le premier ballon qui \xE9clate gagne.",
+        seul: false,
+        symbole: "rond",
+        total: 2,
+        vue: {}
+      },
+      podium: {
+        adversaires: [],
+        allies: [],
+        attend: [],
+        besoins: [],
+        bilan: {
+          de: "or",
+          points: 10,
+          rang: 1
+        },
+        camp: 0,
+        code: "M09-1",
+        etape: "podium",
+        format: "F1",
+        ia: false,
+        manette: {
+          aide: "Tape vite, mais laisse-toi respirer",
+          boutons: [
+            "SOUFFLE !"
+          ],
+          couleurs: [
+            "#e23a4a"
+          ],
+          orientation: "portrait",
+          type: "BOUTONS"
+        },
+        nom: "Gonfle !",
+        pret: true,
+        prets: 2,
+        regle: "Tape vite : le premier ballon qui \xE9clate gagne.",
+        reussite: true,
+        seul: false,
+        symbole: "rond",
+        total: 2,
+        vue: {
+          grand: "100 %"
+        }
+      }
+    },
+    {
+      essai: {
+        adversaires: [],
+        allies: [],
+        attend: [
+          "Lou",
+          "Sam"
+        ],
+        besoins: [],
+        camp: 0,
+        code: "M01-1",
+        essai: 1,
+        etape: "presentation",
+        format: "F1",
+        ia: false,
+        manette: {
+          aide: "Pouce gauche : courir. Bouton : foncer",
+          boutons: [
+            "Foncer"
+          ],
+          orientation: "paysage",
+          type: "JOYSTICK"
+        },
+        nom: "Le grand plongeon",
+        pret: false,
+        prets: 0,
+        regle: "Pousse les autres hors du radeau. Le dernier au sec gagne.",
+        seul: false,
+        symbole: "rond",
+        total: 2,
+        vue: {}
+      },
+      compte: {
+        adversaires: [],
+        allies: [],
+        attend: [],
+        besoins: [],
+        camp: 0,
+        code: "M01-1",
+        etape: "compte",
+        format: "F1",
+        ia: false,
+        manette: {
+          aide: "Pouce gauche : courir. Bouton : foncer",
+          boutons: [
+            "Foncer"
+          ],
+          orientation: "paysage",
+          type: "JOYSTICK"
+        },
+        nom: "Le grand plongeon",
+        pret: true,
+        prets: 2,
+        regle: "Pousse les autres hors du radeau. Le dernier au sec gagne.",
+        seul: false,
+        symbole: "rond",
+        total: 2,
+        vue: {}
+      },
+      jeu: {
+        adversaires: [],
+        allies: [],
+        attend: [],
+        besoins: [],
+        camp: 0,
+        code: "M01-1",
+        etape: "jeu",
+        format: "F1",
+        ia: false,
+        manette: {
+          aide: "Pouce gauche : courir. Bouton : foncer",
+          boutons: [
+            "Foncer"
+          ],
+          orientation: "paysage",
+          type: "JOYSTICK"
+        },
+        nom: "Le grand plongeon",
+        pret: true,
+        prets: 2,
+        regle: "Pousse les autres hors du radeau. Le dernier au sec gagne.",
+        seul: false,
+        symbole: "rond",
+        total: 2,
+        vue: {}
+      },
+      podium: {
+        adversaires: [],
+        allies: [],
+        attend: [],
+        besoins: [],
+        bilan: {
+          de: "or",
+          points: 10,
+          rang: 1
+        },
+        camp: 0,
+        code: "M01-1",
+        etape: "podium",
+        format: "F1",
+        ia: false,
+        manette: {
+          aide: "Pouce gauche : courir. Bouton : foncer",
+          boutons: [
+            "Foncer"
+          ],
+          orientation: "paysage",
+          type: "JOYSTICK"
+        },
+        nom: "Le grand plongeon",
+        pret: true,
+        prets: 2,
+        regle: "Pousse les autres hors du radeau. Le dernier au sec gagne.",
+        reussite: true,
+        seul: false,
+        symbole: "rond",
+        total: 2,
+        vue: {}
+      }
+    },
+    {
+      essai: {
+        adversaires: [],
+        allies: [],
+        attend: [
+          "Lou",
+          "Sam"
+        ],
+        besoins: [
+          "micro"
+        ],
+        camp: 0,
+        code: "M03-4",
+        essai: 1,
+        etape: "presentation",
+        format: "F1",
+        ia: false,
+        manette: {
+          aide: "Souffle pr\xE8s du bas du t\xE9l\xE9phone",
+          mode: "souffle",
+          orientation: "portrait",
+          type: "MICRO"
+        },
+        nom: "Souffle, canard !",
+        pret: false,
+        prets: 0,
+        regle: "Souffle pour avancer. Stop quand le crocodile ouvre un \u0153il !",
+        seul: false,
+        symbole: "rond",
+        total: 2,
+        vue: {}
+      },
+      compte: {
+        adversaires: [],
+        allies: [],
+        attend: [],
+        besoins: [
+          "micro"
+        ],
+        camp: 0,
+        code: "M03-4",
+        etape: "compte",
+        format: "F1",
+        ia: false,
+        manette: {
+          aide: "Souffle pr\xE8s du bas du t\xE9l\xE9phone",
+          mode: "souffle",
+          orientation: "portrait",
+          type: "MICRO"
+        },
+        nom: "Souffle, canard !",
+        pret: true,
+        prets: 2,
+        regle: "Souffle pour avancer. Stop quand le crocodile ouvre un \u0153il !",
+        seul: false,
+        symbole: "rond",
+        total: 2,
+        vue: {}
+      },
+      jeu: {
+        adversaires: [],
+        allies: [],
+        attend: [],
+        besoins: [
+          "micro"
+        ],
+        camp: 0,
+        code: "M03-4",
+        etape: "jeu",
+        format: "F1",
+        ia: false,
+        manette: {
+          aide: "Souffle pr\xE8s du bas du t\xE9l\xE9phone",
+          mode: "souffle",
+          orientation: "portrait",
+          type: "MICRO"
+        },
+        nom: "Souffle, canard !",
+        pret: true,
+        prets: 2,
+        regle: "Souffle pour avancer. Stop quand le crocodile ouvre un \u0153il !",
+        seul: false,
+        symbole: "rond",
+        total: 2,
+        vue: {}
+      },
+      podium: {
+        adversaires: [],
+        allies: [],
+        attend: [],
+        besoins: [
+          "micro"
+        ],
+        bilan: {
+          de: "or",
+          points: 10,
+          rang: 1
+        },
+        camp: 0,
+        code: "M03-4",
+        etape: "podium",
+        format: "F1",
+        ia: false,
+        manette: {
+          aide: "Souffle pr\xE8s du bas du t\xE9l\xE9phone",
+          mode: "souffle",
+          orientation: "portrait",
+          type: "MICRO"
+        },
+        nom: "Souffle, canard !",
+        pret: true,
+        prets: 2,
+        regle: "Souffle pour avancer. Stop quand le crocodile ouvre un \u0153il !",
+        reussite: true,
+        seul: false,
+        symbole: "rond",
+        total: 2,
+        vue: {}
+      }
+    },
+    {
+      essai: {
+        adversaires: [],
+        allies: [],
+        attend: [
+          "Lou",
+          "Sam"
+        ],
+        besoins: [],
+        camp: 0,
+        code: "M12-1",
+        essai: 1,
+        etape: "presentation",
+        format: "F1",
+        ia: false,
+        manette: {
+          aide: "Suis le pointill\xE9 avec ton doigt",
+          ecran: "m12",
+          mode: "coupe",
+          orientation: "portrait",
+          prise: "DESSIN",
+          type: "SUR_MESURE"
+        },
+        nom: "Coupe-coupe",
+        pret: false,
+        prets: 0,
+        regle: "D\xE9coupe le long du pointill\xE9, sans d\xE9border.",
+        seul: false,
+        symbole: "rond",
+        total: 2,
+        vue: {
+          bravo: false,
+          consigne: "D\xE9coupe !",
+          duree: 14,
+          fait: false,
+          fin: 17720.578,
+          m: [
+            500,
+            150,
+            508,
+            168,
+            517,
+            186,
+            525,
+            205,
+            533,
+            223,
+            542,
+            241,
+            550,
+            259,
+            558,
+            277,
+            567,
+            296,
+            575,
+            314,
+            583,
+            332,
+            591,
+            350,
+            600,
+            368,
+            608,
+            386,
+            616,
+            405,
+            625,
+            423,
+            633,
+            441,
+            641,
+            459,
+            650,
+            477,
+            658,
+            496,
+            670,
+            489,
+            684,
+            474,
+            697,
+            459,
+            711,
+            445,
+            725,
+            430,
+            738,
+            415,
+            752,
+            401,
+            765,
+            386,
+            779,
+            371,
+            792,
+            357,
+            806,
+            342,
+            820,
+            327,
+            833,
+            313,
+            847,
+            298,
+            860,
+            283,
+            874,
+            268,
+            887,
+            254,
+            900,
+            241,
+            899,
+            261,
+            897,
+            281,
+            896,
+            301,
+            894,
+            321,
+            893,
+            341,
+            892,
+            361,
+            890,
+            381,
+            889,
+            401,
+            888,
+            421,
+            886,
+            441,
+            885,
+            461,
+            883,
+            481,
+            882,
+            501,
+            881,
+            521,
+            879,
+            541,
+            878,
+            561,
+            877,
+            581,
+            875,
+            600,
+            874,
+            620,
+            872,
+            640,
+            871,
+            660,
+            870,
+            680,
+            868,
+            700,
+            867,
+            720,
+            866,
+            740,
+            864,
+            760,
+            863,
+            780,
+            861,
+            800,
+            860,
+            820,
+            840,
+            823,
+            821,
+            826,
+            801,
+            830,
+            781,
+            833,
+            762,
+            837,
+            742,
+            841,
+            722,
+            844,
+            702,
+            848,
+            683,
+            851,
+            663,
+            854,
+            643,
+            857,
+            623,
+            860,
+            604,
+            863,
+            584,
+            865,
+            564,
+            867,
+            544,
+            868,
+            524,
+            869,
+            504,
+            870,
+            484,
+            869,
+            464,
+            869,
+            444,
+            867,
+            424,
+            866,
+            404,
+            864,
+            384,
+            861,
+            365,
+            858,
+            345,
+            856,
+            325,
+            852,
+            305,
+            849,
+            286,
+            846,
+            266,
+            842,
+            246,
+            839,
+            227,
+            835,
+            207,
+            831,
+            187,
+            828,
+            167,
+            824,
+            148,
+            821,
+            139,
+            808,
+            138,
+            788,
+            136,
+            768,
+            135,
+            748,
+            134,
+            728,
+            132,
+            708,
+            131,
+            688,
+            130,
+            668,
+            128,
+            648,
+            127,
+            628,
+            125,
+            608,
+            124,
+            588,
+            123,
+            568,
+            121,
+            548,
+            120,
+            529,
+            119,
+            509,
+            117,
+            489,
+            116,
+            469,
+            114,
+            449,
+            113,
+            429,
+            112,
+            409,
+            110,
+            389,
+            109,
+            369,
+            108,
+            349,
+            106,
+            329,
+            105,
+            309,
+            103,
+            289,
+            102,
+            269,
+            101,
+            249,
+            107,
+            248,
+            121,
+            263,
+            134,
+            277,
+            148,
+            292,
+            162,
+            307,
+            175,
+            321,
+            189,
+            336,
+            202,
+            351,
+            216,
+            366,
+            229,
+            380,
+            243,
+            395,
+            257,
+            410,
+            270,
+            424,
+            284,
+            439,
+            297,
+            454,
+            311,
+            468,
+            324,
+            483,
+            338,
+            498,
+            347,
+            485,
+            355,
+            466,
+            364,
+            448,
+            372,
+            430,
+            380,
+            412,
+            389,
+            394,
+            397,
+            375,
+            405,
+            357,
+            414,
+            339,
+            422,
+            321,
+            430,
+            303,
+            439,
+            284,
+            447,
+            266,
+            455,
+            248,
+            463,
+            230,
+            472,
+            212,
+            480,
+            194,
+            488,
+            175,
+            497,
+            157,
+            500,
+            150
+          ],
+          n: 0,
+          nt: null,
+          ph: "coupe"
+        }
+      },
+      compte: {
+        adversaires: [],
+        allies: [],
+        attend: [],
+        besoins: [],
+        camp: 0,
+        code: "M12-1",
+        etape: "compte",
+        format: "F1",
+        ia: false,
+        manette: {
+          aide: "Suis le pointill\xE9 avec ton doigt",
+          ecran: "m12",
+          mode: "coupe",
+          orientation: "portrait",
+          prise: "DESSIN",
+          type: "SUR_MESURE"
+        },
+        nom: "Coupe-coupe",
+        pret: true,
+        prets: 2,
+        regle: "D\xE9coupe le long du pointill\xE9, sans d\xE9border.",
+        seul: false,
+        symbole: "rond",
+        total: 2,
+        vue: {}
+      },
+      jeu: {
+        adversaires: [],
+        allies: [],
+        attend: [],
+        besoins: [],
+        camp: 0,
+        code: "M12-1",
+        etape: "jeu",
+        format: "F1",
+        ia: false,
+        manette: {
+          aide: "Suis le pointill\xE9 avec ton doigt",
+          ecran: "m12",
+          mode: "coupe",
+          orientation: "portrait",
+          prise: "DESSIN",
+          type: "SUR_MESURE"
+        },
+        nom: "Coupe-coupe",
+        pret: true,
+        prets: 2,
+        regle: "D\xE9coupe le long du pointill\xE9, sans d\xE9border.",
+        seul: false,
+        symbole: "rond",
+        total: 2,
+        vue: {}
+      },
+      podium: {
+        adversaires: [],
+        allies: [],
+        attend: [],
+        besoins: [],
+        bilan: {
+          de: "or",
+          points: 10,
+          rang: 1
+        },
+        camp: 0,
+        code: "M12-1",
+        etape: "podium",
+        format: "F1",
+        ia: false,
+        manette: {
+          aide: "Suis le pointill\xE9 avec ton doigt",
+          ecran: "m12",
+          mode: "coupe",
+          orientation: "portrait",
+          prise: "DESSIN",
+          type: "SUR_MESURE"
+        },
+        nom: "Coupe-coupe",
+        pret: true,
+        prets: 2,
+        regle: "D\xE9coupe le long du pointill\xE9, sans d\xE9border.",
+        reussite: true,
+        seul: false,
+        symbole: "rond",
+        total: 2,
+        vue: {
+          bravo: false,
+          consigne: "D\xE9coupe !",
+          duree: 14,
+          fait: false,
+          fin: 26365.757,
+          m: [
+            500,
+            130,
+            520,
+            131,
+            540,
+            133,
+            560,
+            135,
+            579,
+            139,
+            599,
+            142,
+            619,
+            147,
+            638,
+            151,
+            658,
+            156,
+            677,
+            160,
+            696,
+            165,
+            716,
+            169,
+            716,
+            186,
+            711,
+            205,
+            706,
+            224,
+            701,
+            243,
+            695,
+            263,
+            690,
+            282,
+            686,
+            302,
+            681,
+            321,
+            677,
+            341,
+            674,
+            360,
+            672,
+            380,
+            670,
+            400,
+            670,
+            420,
+            671,
+            440,
+            672,
+            460,
+            674,
+            480,
+            677,
+            500,
+            680,
+            520,
+            683,
+            539,
+            686,
+            559,
+            690,
+            579,
+            693,
+            598,
+            697,
+            618,
+            700,
+            638,
+            718,
+            637,
+            737,
+            633,
+            757,
+            628,
+            776,
+            624,
+            796,
+            620,
+            816,
+            618,
+            836,
+            617,
+            855,
+            619,
+            874,
+            627,
+            890,
+            638,
+            904,
+            653,
+            916,
+            669,
+            925,
+            686,
+            930,
+            706,
+            928,
+            725,
+            921,
+            744,
+            911,
+            761,
+            897,
+            776,
+            882,
+            789,
+            865,
+            800,
+            848,
+            809,
+            829,
+            817,
+            810,
+            823,
+            791,
+            828,
+            771,
+            832,
+            752,
+            837,
+            732,
+            840,
+            712,
+            843,
+            692,
+            846,
+            673,
+            849,
+            653,
+            851,
+            633,
+            853,
+            613,
+            855,
+            593,
+            856,
+            573,
+            858,
+            553,
+            859,
+            533,
+            859,
+            513,
+            860,
+            493,
+            860,
+            473,
+            860,
+            453,
+            859,
+            433,
+            858,
+            413,
+            857,
+            393,
+            855,
+            373,
+            854,
+            353,
+            852,
+            334,
+            849,
+            314,
+            847,
+            294,
+            844,
+            274,
+            841,
+            254,
+            838,
+            235,
+            834,
+            215,
+            830,
+            196,
+            824,
+            177,
+            819,
+            158,
+            812,
+            140,
+            803,
+            123,
+            792,
+            108,
+            780,
+            94,
+            766,
+            82,
+            749,
+            73,
+            731,
+            70,
+            712,
+            73,
+            692,
+            81,
+            674,
+            92,
+            658,
+            106,
+            643,
+            121,
+            630,
+            139,
+            621,
+            158,
+            617,
+            178,
+            617,
+            198,
+            619,
+            218,
+            623,
+            237,
+            627,
+            257,
+            631,
+            276,
+            636,
+            296,
+            639,
+            302,
+            624,
+            306,
+            605,
+            309,
+            585,
+            313,
+            565,
+            316,
+            546,
+            319,
+            526,
+            322,
+            506,
+            325,
+            486,
+            327,
+            466,
+            329,
+            446,
+            330,
+            426,
+            330,
+            406,
+            329,
+            386,
+            327,
+            367,
+            324,
+            347,
+            320,
+            327,
+            316,
+            308,
+            311,
+            288,
+            306,
+            269,
+            301,
+            249,
+            296,
+            230,
+            290,
+            211,
+            285,
+            192,
+            281,
+            172,
+            297,
+            166,
+            317,
+            162,
+            336,
+            157,
+            356,
+            153,
+            375,
+            148,
+            395,
+            144,
+            414,
+            140,
+            434,
+            136,
+            454,
+            133,
+            474,
+            131,
+            494,
+            130,
+            500,
+            130
+          ],
+          n: 0,
+          nt: null,
+          ph: "coupe"
+        }
+      }
+    },
+    {
+      essai: {
+        adversaires: [],
+        allies: [],
+        attend: [
+          "Lou",
+          "Sam"
+        ],
+        besoins: [
+          "gyroscope"
+        ],
+        camp: 0,
+        code: "M14-1",
+        essai: 1,
+        etape: "presentation",
+        format: "F1",
+        ia: false,
+        manette: {
+          aide: "Vise la t\xE9l\xE9, appuie ou garde appuy\xE9 pour tirer",
+          boutons: [
+            "TIRER"
+          ],
+          orientation: "portrait",
+          type: "POINTEUR"
+        },
+        nom: "Stand de tir",
+        pret: false,
+        prets: 0,
+        regle: "Vise les cibles et tire : le meilleur score gagne.",
+        seul: false,
+        symbole: "rond",
+        total: 2,
+        vue: {}
+      },
+      compte: {
+        adversaires: [],
+        allies: [],
+        attend: [],
+        besoins: [
+          "gyroscope"
+        ],
+        camp: 0,
+        code: "M14-1",
+        etape: "compte",
+        format: "F1",
+        ia: false,
+        manette: {
+          aide: "Vise la t\xE9l\xE9, appuie ou garde appuy\xE9 pour tirer",
+          boutons: [
+            "TIRER"
+          ],
+          orientation: "portrait",
+          type: "POINTEUR"
+        },
+        nom: "Stand de tir",
+        pret: true,
+        prets: 2,
+        regle: "Vise les cibles et tire : le meilleur score gagne.",
+        seul: false,
+        symbole: "rond",
+        total: 2,
+        vue: {}
+      },
+      jeu: {
+        adversaires: [],
+        allies: [],
+        attend: [],
+        besoins: [
+          "gyroscope"
+        ],
+        camp: 0,
+        code: "M14-1",
+        etape: "jeu",
+        format: "F1",
+        ia: false,
+        manette: {
+          aide: "Vise la t\xE9l\xE9, appuie ou garde appuy\xE9 pour tirer",
+          boutons: [
+            "TIRER"
+          ],
+          orientation: "portrait",
+          type: "POINTEUR"
+        },
+        nom: "Stand de tir",
+        pret: true,
+        prets: 2,
+        regle: "Vise les cibles et tire : le meilleur score gagne.",
+        seul: false,
+        symbole: "rond",
+        total: 2,
+        vue: {}
+      },
+      podium: {
+        adversaires: [],
+        allies: [],
+        attend: [],
+        besoins: [
+          "gyroscope"
+        ],
+        bilan: {
+          de: "or",
+          points: 10,
+          rang: 1
+        },
+        camp: 0,
+        code: "M14-1",
+        etape: "podium",
+        format: "F1",
+        ia: false,
+        manette: {
+          aide: "Vise la t\xE9l\xE9, appuie ou garde appuy\xE9 pour tirer",
+          boutons: [
+            "TIRER"
+          ],
+          orientation: "portrait",
+          type: "POINTEUR"
+        },
+        nom: "Stand de tir",
+        pret: true,
+        prets: 2,
+        regle: "Vise les cibles et tire : le meilleur score gagne.",
+        reussite: true,
+        seul: false,
+        symbole: "rond",
+        total: 2,
+        vue: {}
+      }
+    }
+  ]
+};
+
+// src/demo.js
+var copie = (o) => JSON.parse(JSON.stringify(o));
+var ATTENTE = { compte: 3200, jeu: 16e3, podium: 6e3 };
+var Demo = class {
+  constructor() {
+    this.readyState = 0;
+    this.config = null;
+    this.pret = false;
+    this.jeu = null;
+    this.tour = null;
+    this.n = 0;
+    this.minuteries = /* @__PURE__ */ new Set();
+    this.garde = localStorage.getItem("upg_jeton");
+    this.apres(60, () => {
+      this.readyState = 1;
+      if (this.onopen) this.onopen({});
+    });
+  }
+  apres(ms, f) {
+    const m = setTimeout(() => {
+      this.minuteries.delete(m);
+      f();
+    }, ms);
+    this.minuteries.add(m);
+  }
+  dire(m) {
+    if (this.readyState === 1 && this.onmessage) this.onmessage({ data: JSON.stringify(m) });
+  }
+  close() {
+    this.readyState = 3;
+    for (const m of this.minuteries) clearTimeout(m);
+    if (this.garde !== null) localStorage.setItem("upg_jeton", this.garde);
+  }
+  etat() {
+    const c = this.config;
+    this.dire({ ...copie(demo_default.etat), phase: this.tour || this.jeu ? "partie" : "salon", pret: this.pret, nom: c.nom, teinte: c.teinte, prises: [], prets: this.pret ? 1 : 0, total: 1, attend: [], tour: this.tour, jeu: this.jeu });
+  }
+  send(texte) {
+    const m = JSON.parse(texte), nom = () => this.config.nom || "Toi";
+    if (m.t === "ping") return this.dire({ t: "pong" });
+    if (m.t === "h") return this.dire({ t: "h", a: m.a, b: m.a });
+    if (m.t === "bonjour") {
+      this.config = { ...copie(demo_default.salut.config), ...m.config || {} };
+      this.dire({ ...copie(demo_default.salut), jeton: "", config: this.config });
+      if (this.garde !== null) localStorage.setItem("upg_jeton", this.garde);
+      return this.etat();
+    }
+    if (m.t === "profil" && !this.pret) {
+      this.config = { ...this.config, ...m.config };
+      return this.etat();
+    }
+    if (m.t === "pret") {
+      if (this.tour || this.jeu) return;
+      this.pret = !!m.v;
+      this.etat();
+      if (this.pret) this.apres(1800, () => {
+        if (this.pret) {
+          this.tour = { moi: true, nom: nom(), quoi: "lancer", des: ["normal"] };
+          this.etat();
+        }
+      });
+      return;
+    }
+    if (m.t === "lancer" && this.tour && this.tour.quoi === "lancer") {
+      const v = 1 + Math.floor(Math.random() * 6);
+      this.tour = { ...this.tour, quoi: "roule" };
+      this.etat();
+      this.apres(1300, () => {
+        this.tour = { ...this.tour, quoi: "resultat", valeurs: [v], total: v };
+        this.etat();
+      });
+      return this.apres(3600, () => {
+        this.tour = null;
+        this.etape("essai");
+      });
+    }
+    if (m.t === "pret_jeu" && m.v && this.jeu && this.jeu.etape === "presentation" && !this.jeu.pret) {
+      this.jeu = { ...this.jeu, pret: true, attend: [] };
+      this.etat();
+      this.apres(700, () => this.etape("compte"));
+    }
+  }
+  /** essai libre, compte a rebours, jeu, resultat, puis le mini-jeu suivant */
+  etape(e) {
+    const j = copie(demo_default.jeux[this.n % demo_default.jeux.length][e]), v = j.vue || {};
+    if (v.fin) v.fin = performance.now() + (e === "essai" ? 600 : v.duree || 15) * 1e3;
+    j.attend = [];
+    this.jeu = j;
+    this.etat();
+    const suite = { compte: "jeu", jeu: "podium" }[e];
+    if (suite) this.apres(ATTENTE[e], () => this.etape(suite));
+    if (e === "podium") this.apres(ATTENTE.podium, () => {
+      this.n++;
+      this.jeu = null;
+      this.etape("essai");
+    });
+  }
+};
+
 // src/natif.js
 var lire = () => {
   try {
@@ -30358,6 +32087,7 @@ var lire = () => {
     return null;
   }
 };
+var demo = false;
 var pc = lire();
 var numero = 0;
 var lancee = false;
@@ -30369,7 +32099,7 @@ var Prise = class {
     this.readyState = 0;
     this.id = ++numero;
     prises.set(this.id, this);
-    Pont.connecter({ id: this.id, url: `wss://${pc.hote}/ws${"?app=a163f5f6c11e"}`, empreinte: pc.empreinte }).catch((e) => fermee(this, String(e)));
+    Pont.connecter({ id: this.id, url: `wss://${pc.hote}/ws${"?app=f92c0fbc6f45"}`, empreinte: pc.empreinte }).catch((e) => fermee(this, String(e)));
   }
   send(d) {
     if (this.readyState === 1) Pont.envoyer({ d });
@@ -30419,7 +32149,7 @@ Pont.addListener("son", ({ d, hz }) => {
   ecoute(new Int16Array(o.buffer), hz);
 });
 window.NATIF = {
-  prise: () => new Prise(),
+  prise: () => demo ? new Demo() : new Prise(),
   /** Donne le son brut a f(Int16Array, hz) ; rend de quoi arreter, ou null si refuse */
   micro: async (f) => {
     ecoute = f;
@@ -30446,7 +32176,8 @@ var el = (n, p = {}, ...e) => {
 var dit = el("p", { id: "acc_dit" });
 var scan = el("button", { type: "button", className: "gros" }, "Scanner le QR code");
 var encore = el("button", { type: "button", className: "gros second" }, "Rejoindre la derni\xE8re partie");
-var accueil = el("section", { id: "accueil" }, el("div", { className: "titre" }, el("span", {}, "Ultimate super realistic"), el("b", {}, "Office"), el("span", {}, "simulator"), el("i", {}, "Party game")), el("div", { className: "bas" }, dit, scan, encore));
+var seul = el("button", { type: "button", id: "seul" }, "Essayer sans PC");
+var accueil = el("section", { id: "accueil" }, el("div", { className: "titre" }, el("span", {}, "Ultimate super realistic"), el("b", {}, "Office"), el("span", {}, "simulator"), el("i", {}, "Party game")), el("div", { className: "bas" }, dit, scan, encore, seul));
 var secours = el("button", { type: "button", id: "changer", hidden: true }, "Changer de partie");
 var vieille = el("button", { type: "button", id: "vieille", hidden: true, onclick: () => {
   vieille.hidden = true;
@@ -30488,13 +32219,18 @@ scan.onclick = async () => {
   }
   scan.disabled = false;
 };
+seul.onclick = () => {
+  demo = true;
+  document.body.append(el("button", { type: "button", id: "quitter", onclick: () => secours.onclick() }, "Quitter"));
+  jouer(false);
+};
 encore.onclick = () => jouer(false);
 secours.onclick = () => {
   sessionStorage.setItem("upg_accueil", "1");
   location.reload();
 };
 setInterval(() => {
-  secours.hidden = !(lancee && accueil.hidden && depuis && Date.now() - depuis > 6e3);
+  secours.hidden = !(!demo && lancee && accueil.hidden && depuis && Date.now() - depuis > 6e3);
 }, 500);
 App.addListener("appUrlOpen", ({ url }) => choisir(url));
 App.addListener("backButton", () => App.minimizeApp());

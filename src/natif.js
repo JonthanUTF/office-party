@@ -3,9 +3,10 @@ import { App } from '@capacitor/app';
 import { CapacitorBarcodeScanner, CapacitorBarcodeScannerTypeHint } from '@capacitor/barcode-scanner';
 import { Pont } from '../pont/dist/index.js';
 import { lireAdresse } from './adresse.js';
+import { Demo } from './demo.js';
 
 const lire = () => { try { return lireAdresse(localStorage.getItem('upg_pc') || ''); } catch { return null; } };
-let pc = lire(), numero = 0, lancee = false, premier = true, depuis = 0; const prises = new Map();
+let demo = false, pc = lire(), numero = 0, lancee = false, premier = true, depuis = 0; const prises = new Map();
 
 // ---------------------------------------------------------------- une prise se comporte comme un WebSocket du navigateur
 class Prise {
@@ -24,7 +25,7 @@ Pont.addListener('ferme', ({ id }) => { const s = prises.get(id); if (s) fermee(
 let ecoute = null;
 Pont.addListener('son', ({ d, hz }) => { if (!ecoute) return; const b = atob(d), o = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); ecoute(new Int16Array(o.buffer), hz); });
 window.NATIF = {
-  prise: () => new Prise(),
+  prise: () => demo ? new Demo() : new Prise(),
   /** Donne le son brut a f(Int16Array, hz) ; rend de quoi arreter, ou null si refuse */
   micro: async f => { ecoute = f; const { ok } = await Pont.ouvrirMicro(); if (!ok) { ecoute = null; return null; } return () => { ecoute = null; Pont.fermerMicro(); }; }
 };
@@ -32,8 +33,8 @@ Object.defineProperty(navigator, 'vibrate', { configurable: true, value: m => { 
 
 // ---------------------------------------------------------------- accueil
 const el = (n, p = {}, ...e) => { const x = Object.assign(document.createElement(n), p); x.append(...e); return x; };
-const dit = el('p', { id: 'acc_dit' }), scan = el('button', { type: 'button', className: 'gros' }, 'Scanner le QR code'), encore = el('button', { type: 'button', className: 'gros second' }, 'Rejoindre la dernière partie');
-const accueil = el('section', { id: 'accueil' }, el('div', { className: 'titre' }, el('span', {}, 'Ultimate super realistic'), el('b', {}, 'Office'), el('span', {}, 'simulator'), el('i', {}, 'Party game')), el('div', { className: 'bas' }, dit, scan, encore));
+const dit = el('p', { id: 'acc_dit' }), scan = el('button', { type: 'button', className: 'gros' }, 'Scanner le QR code'), encore = el('button', { type: 'button', className: 'gros second' }, 'Rejoindre la dernière partie'), seul = el('button', { type: 'button', id: 'seul' }, 'Essayer sans PC');
+const accueil = el('section', { id: 'accueil' }, el('div', { className: 'titre' }, el('span', {}, 'Ultimate super realistic'), el('b', {}, 'Office'), el('span', {}, 'simulator'), el('i', {}, 'Party game')), el('div', { className: 'bas' }, dit, scan, encore, seul));
 const secours = el('button', { type: 'button', id: 'changer', hidden: true }, 'Changer de partie'); const vieille = el('button', { type: 'button', id: 'vieille', hidden: true, onclick: () => { vieille.hidden = true; } }, "L'app et le jeu n'ont pas la même version. Si ça bloque, mets l'app à jour."); document.body.append(accueil, secours, vieille);
 function montrer(texte = '', erreur = false) { accueil.hidden = false; secours.hidden = true; encore.hidden = !pc; dit.textContent = texte || 'Lance le jeu sur le PC, puis scanne le code affiché sur la télé.'; dit.classList.toggle('erreur', erreur); }
 /** L'adresse vient d'un QR code ou d'un lien : elle est controlee avant de servir */
@@ -52,9 +53,10 @@ scan.onclick = async () => {
   catch (e) { if (!/cancel|annul/i.test(String(e && e.message))) montrer("La caméra n'a pas pu s'ouvrir. Autorise-la dans les réglages du téléphone.", true); }
   scan.disabled = false;
 };
+seul.onclick = () => { demo = true; document.body.append(el('button', { type: 'button', id: 'quitter', onclick: () => secours.onclick() }, 'Quitter')); jouer(false); };
 encore.onclick = () => jouer(false);
 secours.onclick = () => { sessionStorage.setItem('upg_accueil', '1'); location.reload(); };
-setInterval(() => { secours.hidden = !(lancee && accueil.hidden && depuis && Date.now() - depuis > 6000); }, 500);      // PC introuvable : on peut revenir a l'accueil
+setInterval(() => { secours.hidden = !(!demo && lancee && accueil.hidden && depuis && Date.now() - depuis > 6000); }, 500);      // PC introuvable : on peut revenir a l'accueil
 App.addListener('appUrlOpen', ({ url }) => choisir(url)); App.addListener('backButton', () => App.minimizeApp());
 
 const lien = premier && !sessionStorage.getItem('upg_lien') ? await App.getLaunchUrl().catch(() => null) : null; premier = false;
