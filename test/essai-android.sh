@@ -16,4 +16,5 @@ grep -q 'OUVERT /ws?app=' $D/pc.log; v "bonne empreinte : connexion" $?
 grep -q '"t":"bonjour"' $D/pc.log; v "l'app dit bonjour" $?
 adb logcat -d > $D/logcat.txt; ! grep -q 'FATAL EXCEPTION' $D/logcat.txt; v "aucun plantage" $?
 grep -E 'Capacitor/Console.*(E |Error)|FATAL' -A3 $D/logcat.txt | head -30
-cat $D/pc.log | cut -c1-200; kill $PC; exit $KO
+cat $D/pc.log | cut -c1-200; adb shell input keyevent KEYCODE_HOME; adb shell am force-stop $A; adb shell am start -W -n $A/.MainActivity >/dev/null; sleep 6; adb exec-out screencap -p > $D/4_retour.png
+kill $PC; exit $KO

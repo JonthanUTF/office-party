@@ -10,5 +10,6 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        getWindow().getDecorView().setBackgroundColor(0xFF5D202C);      // plein ecran : autour de l'encoche, la couleur du jeu
     }
 }
