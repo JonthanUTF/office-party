@@ -1,0 +1,38 @@
+name: Essai Android
+# La derniere app publiee, sur un Android simule, reliee a un faux PC : ouverture, connexion, empreinte. A lancer a la main ou apres une fabrication.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Android]
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  essai:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Preparer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p sortie /tmp/pc && gh release download --pattern OfficeParty.apk --dir sortie --clobber
+          npm install --prefix /tmp/pc ws
+          openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj /CN=essai -keyout /tmp/pc/cle.pem -out /tmp/pc/cert.pem 2>/dev/null
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          script: bash test/essai-android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: essai-android, path: sortie/essai }
