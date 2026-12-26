@@ -6,6 +6,8 @@ import { clone } from '/lib/addons/utils/SkeletonUtils.js';
 const NOMS = ['skin', 'hair', 'eye', 'mouth_in', 'tongue', 'teeth', 'blush', 'top', 'top_dk', 'collar', 'jacket', 'jacket_dk', 'tie', 'pants', 'shoe', 'sole', 'lanyard', 'badge', 'glasses', 'button', 'skirt', 'belt', 'hair_dk', 'skin_dk'];
 const FORCE = { eye: .6, mouth_in: .8, teeth: .5, badge: .5, collar: .8 };
 const BASE = { skin: '#f7c8a8', hair: '#704832', top: '#fafaf7', jacket: '#465492', tie: '#e23a4a', pants: '#34407a', skirt: '#3e4884', shoe: '#362e46', glasses: '#2c2c3c', eye: '#1c1824', mouth_in: '#962448', tongue: '#ee607a', teeth: '#fcf8ee', collar: '#fafaf6', sole: '#e8e4d8', lanyard: '#f6c448', badge: '#fcfcfa', button: '#f6c448', belt: '#704836' };
+// cheveux : degrade plus fort et traits de meches, meme table que palette.gd
+const TRAITS = [0, -.04, -.15, -.05, .05, .07, .02, -.06, -.19, -.08, .03, .07, .09, .04, -.03, -.12, -.21, -.09, .02, .06, .03, -.05, -.16, -.06, 0, 0, 0, 0, 0, 0, 0, 0];
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const css = c => `rgb(${c.map(Math.round)})`;
 
@@ -16,14 +18,20 @@ function peindre(g, T, couleurs) {
   c.top_dk = mul(c.top, .8); c.jacket_dk = mul(c.jacket, .68); c.hair_dk = mul(c.hair, .68);
   const cw = T / 8, ch = T / 4, degrade = (x, y, w, arrets) => { const d = g.createLinearGradient(0, y, 0, y + ch); arrets.forEach(([p, v]) => d.addColorStop(p, v)); g.fillStyle = d; g.fillRect(x, y, w, ch); };
   NOMS.forEach((n, i) => {
-    const f = FORCE[n] || 1, b = c[n];
+    const f = FORCE[n] || 1, b = c[n], x0 = i % 8 * cw, y0 = (i >> 3) * ch;
+    if (n === 'hair' || n === 'hair_dk') {
+      degrade(x0, y0, cw, [[0, css(b.map(v => v + (255 - v) * .34))], [.42, css(b)], [1, css(b.map((v, k) => v * .42 + [60, 36, 96][k] * .16))]]);
+      for (let x = 0; x < cw; x++) { const p = Math.min(31, Math.max(0, (x + .5) / cw * 32 - .5)), q = Math.floor(p), a = TRAITS[q] + (TRAITS[Math.min(31, q + 1)] - TRAITS[q]) * (p - q); g.fillStyle = a < 0 ? `rgba(24,10,44,${-a})` : `rgba(255,255,255,${a})`; g.fillRect(x0 + x, y0, 1, ch); }
+      return;
+    }
     degrade(i % 8 * cw, (i >> 3) * ch, cw, [[0, css(b.map(v => v + (255 - v) * .2 * f))], [.5, css(b)], [1, css(b.map((v, k) => v * (1 - .36 * f) + [60, 36, 96][k] * .1 * f))]]);
   });
   degrade(0, 3 * ch, T, [[0, '#fff'], [1, css([30.6, 30.6, 30.6])]]);
 }
 
+let jambes = {};                                          // tenue -> sorte de jambes, d'apres le catalogue du PC
 const visibles = cfg => {
-  const o = cfg.outfit, j = o === 'skirt' ? 'bare' : 'pants', v = new Set(['Head', 'Top_' + o, 'ArmL_' + o, 'ArmR_' + o, 'LegL_' + j, 'LegR_' + j]);
+  const o = cfg.outfit, j = jambes[o] || 'pants', v = new Set(['Head', 'Top_' + o, 'ArmL_' + o, 'ArmR_' + o, 'LegL_' + j, 'LegR_' + j]);
   if (cfg.hair !== 'none') v.add('Hair_' + cfg.hair); if (cfg.glasses !== 'none') v.add('Acc_glasses_' + cfg.glasses); /* pas de badge ici : il se gagne a la reception */ return v;
 };
 
@@ -58,9 +66,10 @@ function monter(racine, mat, exp, anims) {
     }
   };
 }
-const CADRES = { tete: { y: 1.74, h: 1.5, ry: -.38 }, visage: { y: 1.67, h: .86, ry: 0 }, corps: { y: .62, h: 1.5, ry: -.3 } };
+const CADRES = { tete: { y: 1.84, h: 1.86, ry: -.38 }, visage: { y: 1.67, h: .86, ry: 0 }, corps: { y: .62, h: 1.5, ry: -.3 } };
 
-export async function creerApercu(canvas) {
+export async function creerApercu(canvas, tenues = []) {
+  jambes = Object.fromEntries(tenues.map(t => [t.id, t.jambes || 'pants']));
   const rendu = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   rendu.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   const [gltf, exp] = await Promise.all([new GLTFLoader().loadAsync('/modele/player.glb'), fetch('/modele/expressions.json').then(r => r.json())]);
@@ -102,7 +111,7 @@ export async function creerApercu(canvas) {
     if (doigt === null) { elan *= Math.exp(-5 * dt); angle += elan; angle -= Math.sin(angle) * dt * 1.2 * (Math.abs(elan) < .004 ? 1 : 0); }
     pivot.rotation.y = angle; gros += (vise - gros) * (1 - Math.exp(-7 * dt));
     cam.aspect = l / h; const etroit = Math.max(1, .8 / cam.aspect); cam.updateProjectionMatrix();
-    cam.position.set(0, 1.3 + gros * .35, (5.9 - gros * 1.9) * etroit); cam.lookAt(0, 1.17 + gros * .42, 0);
+    cam.position.set(0, 1.3 + gros * .42, (5.9 - gros * 1.45) * etroit); cam.lookAt(0, 1.17 + gros * .50, 0);
     mix.update(dt); prochain -= dt; if (prochain < 0) { cligne = 1; prochain = 2 + Math.random() * 3; } cligne = Math.max(0, cligne - dt / .14);
     const k = 1 - Math.exp(-14 * dt); for (const f in poids) poids[f] += ((cible[f] || 0) - poids[f]) * k;
     perso.visage({ ...poids, blink: Math.max(poids.blink || 0, Math.sin(cligne * Math.PI)) });

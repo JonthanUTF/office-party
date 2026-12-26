@@ -36,7 +36,8 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 
 // ---------------------------------------------------------------- sa couleur : cheveux, tenue, telephone. Unique : le PC tranche si deux joueurs veulent la meme
 const peindrePage = hex => { const st = document.documentElement.style, [r, v, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); st.setProperty('--place', hex); st.setProperty('--sur', r * .3 + v * .59 + b * .11 > 160 ? '#2b2140' : '#fff'); };
-function habiller() { const q = cat.teintes[cfg.teinte], veste = cfg.outfit === 'blazer'; if (!q) return; cfg.colors = { hair: q.cheveux, top: veste ? '#fafaf7' : q.hex, jacket: q.hex, tie: veste ? q.hex : '#fafaf7', pants: '#2f3550', skirt: q.fonce }; peindrePage(q.hex); }
+const estVeste = t => !!cat.outfit.find(o => o.id === t)?.veste, couleursDe = (q, t) => ({ hair: q.cheveux, top: estVeste(t) ? '#fafaf7' : q.hex, jacket: q.hex, tie: estVeste(t) ? q.hex : '#fafaf7', pants: '#2f3550', skirt: q.fonce });
+function habiller() { const q = cat.teintes[cfg.teinte]; if (!q) return; cfg.colors = couleursDe(q, cfg.outfit); peindrePage(q.hex); }
 let choisiA = 0; function couleurDuPC(avant) {
   if (etat.teinte !== undefined && etat.teinte !== cfg.teinte && Date.now() - choisiA > 900) { cfg.teinte = etat.teinte; habiller(); garder('config', cfg); panneau(); }
   else if (avant && JSON.stringify(avant.prises) !== JSON.stringify(etat.prises) && !etat.pret && $('couleurs')) griser();
@@ -157,7 +158,7 @@ function etape(avant) {
 // ---------------------------------------------------------------- createur
 async function chargerApercu() {
   if (apercu) return;
-  try { const { creerApercu } = await import('/avatar3d.js'); apercu = await creerApercu($('vue')); montrer(); zoom(); photos(); apercu.montrer(!$('dossier').hidden); apercu.jouer('Chr_Wave', false); }
+  try { const { creerApercu } = await import('/avatar3d.js'); apercu = await creerApercu($('vue'), cat.outfit); montrer(); zoom(); photos(); apercu.montrer(!$('dossier').hidden); apercu.jouer('Chr_Wave', false); }
   catch (e) { console.warn('apercu 3D', e); $('vue_ko').hidden = false; }
 }
 const zoom = () => { if (apercu) apercu.zoom(['cheveux', 'visage'].includes(onglet)); }, peau = () => cat.peaux.find(p => p.id === cfg.peau), niveau = (g, p) => cat.difficultes[g + (p.blanche ? '_blanche' : '_autre')];
@@ -167,7 +168,7 @@ function montrer() {
   $('niv_titre').textContent = d.titre; [...$('niv_points').children].forEach((p, i) => p.classList.toggle('on', i <= n));
   if ($('effets')) { $('effets').textContent = d.effets.join('\n'); [$('bouts').children[0].textContent, $('bouts').children[1].textContent] = [cat.peaux[0], cat.peaux.at(-1)].map(p => niveau(cfg.genre, p).titre); }
   const nom = cfg.nom.trim(); $('pret').textContent = nom ? T.pret : T.nom_manque; $('pret').classList.toggle('vide', !nom);
-  if (apercu) { apercu.appliquer(cfg, peau().hex); apercu.vignettes(images.map(([c, v, cadre]) => ({ c, cfg: { ...cfg, ...v }, cadre }))); }
+  if (apercu) { apercu.appliquer(cfg, peau().hex); apercu.vignettes(images.map(([c, v, cadre]) => { const q = cat.teintes[cfg.teinte], autre = q && v.outfit && estVeste(v.outfit) !== estVeste(cfg.outfit); return { c, cfg: { ...cfg, ...v, ...(autre ? { colors: couleursDe(q, v.outfit) } : {}) }, cadre, peau: autre ? peau().hex : undefined }; })); }
 }
 function changer(cle, v) {
   cfg[cle] = v; if (cle === 'teinte') choisiA = Date.now(); habiller();

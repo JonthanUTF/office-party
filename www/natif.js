@@ -32099,7 +32099,7 @@ var Prise = class {
     this.readyState = 0;
     this.id = ++numero;
     prises.set(this.id, this);
-    Pont.connecter({ id: this.id, url: `wss://${pc.hote}/ws${"?app=822301143d1a"}`, empreinte: pc.empreinte }).catch((e) => fermee(this, String(e)));
+    Pont.connecter({ id: this.id, url: `wss://${pc.hote}/ws${"?app=1c7f6859daf0"}`, empreinte: pc.empreinte }).catch((e) => fermee(this, String(e)));
   }
   send(d) {
     if (this.readyState === 1) Pont.envoyer({ d });
@@ -32177,7 +32177,7 @@ var dit = el("p", { id: "acc_dit" });
 var scan = el("button", { type: "button", className: "gros" }, "Scanner le QR code");
 var encore = el("button", { type: "button", className: "gros second" }, "Rejoindre la derni\xE8re partie");
 var seul = el("button", { type: "button", id: "seul" }, "Essayer sans PC");
-var accueil = el("section", { id: "accueil" }, el("div", { className: "titre" }, el("img", { src: "/jeux/ui/obj_boss_rit.webp", alt: "" }), el("span", {}, "Ultimate super realistic"), el("b", {}, "Office"), el("span", {}, "simulator"), el("i", {}, "Party game")), el("div", { className: "bas" }, dit, scan, encore, seul));
+var accueil = el("section", { id: "accueil" }, el("h1", { className: "titre" }, el("img", { src: "/jeux/ui/logo.webp", alt: "Ultimate super realistic office simulator party game" })), el("div", { className: "bas" }, dit, scan, encore, seul));
 var secours = el("button", { type: "button", id: "changer", hidden: true }, "Changer de partie");
 var vieille = el("button", { type: "button", id: "vieille", hidden: true, onclick: () => {
   vieille.hidden = true;
