@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#4a1823">
+<meta name="format-detection" content="telephone=no">
+<title>Office Party</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/accueil.css">
+</head>
+<body>
+<section id="message"><div class="lettre"><h1 id="msg"></h1><p id="msg_txt"></p><button id="msg_btn" class="gros" hidden></button></div></section>
+<main id="dossier" hidden>
+  <div id="table">
+    <div id="pendu">
+      <article id="cv">
+        <header><input id="nom" type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><p><span id="cv_titre"></span><b id="numero"></b></p></header>
+        <div id="photo"><canvas id="vue"></canvas><p id="vue_ko" hidden></p></div>
+        <div id="rubriques">
+          <p id="niveau"><span id="niv_lbl"></span><strong id="niv_titre"></strong><span id="niv_points" aria-hidden="true"><i></i><i></i><i></i></span></p>
+        </div>
+        <div id="tampon" hidden></div>
+      </article>
+    </div>
+  </div>
+  <div id="chemise">
+    <nav id="onglets" role="tablist"></nav>
+    <div id="panneau"></div>
+    <footer><button id="pret" class="gros"></button></footer>
+  </div>
+  <section id="suite" hidden><h1 id="suite_titre"></h1><p id="suite_txt"></p><div id="file"></div><p id="attend"></p><button id="coucou" class="gros"></button><button id="modifier" class="gros second"></button></section>
+  <section id="des" hidden>
+    <header><h1 id="des_titre"></h1><p id="des_txt"></p></header>
+    <div id="pile"></div>
+    <p id="des_bas"><span id="fleches" aria-hidden="true"><i></i><i></i><i></i></span><b id="des_aide"></b></p>
+  </section>
+</main>
+<section id="fin" hidden></section>
+<section id="jeu" class="mj" hidden></section>
+<button id="cases_btn" type="button" hidden></button>
+<section id="cases" hidden><ul id="cases_liste"></ul><button id="cases_ko" type="button" class="gros"></button></section>
+<button id="passer" type="button" hidden></button>
+<script type="module" src="/natif.js"></script>
+</body>
+</html>

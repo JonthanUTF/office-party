@@ -1,0 +1,260 @@
+{
+  "tele": {
+    "scanner": "Scanne pour postuler",
+    "meme_wifi": "Même Wi-Fi que ce PC",
+    "avert_titre": "« Connexion non privée » ? C'est normal, continue :",
+    "avert_android": "Android : Paramètres avancés, puis Continuer",
+    "avert_iphone": "iPhone : Afficher les détails, puis Visiter ce site",
+    "demarrage": "Ouverture de l'accueil...",
+    "sans_node": "Node.js est introuvable sur ce PC : les téléphones ne peuvent pas se connecter.",
+    "serveur_ko": "Le serveur des téléphones s'est arrêté. Redémarrage...",
+    "pret": "PRÊT",
+    "se_prepare": "Se prépare",
+    "absent": "Déconnecté",
+    "besoin": "Il faut au moins 2 candidats",
+    "lancer": "Appeler le métro (Entrée)",
+    "echap": "Échap : panneau de l'hôte",
+    "panneau": "Direction",
+    "reprendre": "Reprendre",
+    "lancer_court": "Commencer la partie",
+    "pause": "Mettre en pause",
+    "fin_pause": "Fin de la pause",
+    "retour_salon": "Retour à la salle d'attente",
+    "adresse": "Changer d'adresse réseau",
+    "quitter": "Quitter le jeu",
+    "exclure": "Exclure",
+    "personne": "Personne pour l'instant",
+    "candidats": "Dossiers reçus",
+    "partie_suite": "Terminus. Le plateau arrive à l'étape 2.",
+    "en_pause": "PAUSE",
+    "affiche_1": "LE BOSS",
+    "affiche_2": "RECRUTE !",
+    "candidat": "N° %d",
+    "prets": "candidats prêts",
+    "tous_la": "Tout le monde est là !",
+    "station": "DODO",
+    "direction": "BOULOT",
+    "pub_1": "Dormir, c'est voler l'entreprise",
+    "pub_2": "Souriez, le Boss vous regarde",
+    "attend_metro": "Le métro attend tout le monde",
+    "ligne": [
+      "Dodo",
+      "Café",
+      "Retard",
+      "Réunion",
+      "Boulot"
+    ]
+  },
+  "telephone": {
+    "passer": "Passer",
+    "fin": {
+      "embauche": "%s est embauché·e.",
+      "attends": "Ton téléphone va vibrer.",
+      "titre": "Contrat de travail",
+      "entre": "Entre le Boss (qui décide) et",
+      "lignes": {
+        "poste": "Poste",
+        "service": "Lieu",
+        "horaires": "Horaires",
+        "pause": "Pause",
+        "conges": "Congés",
+        "essai": "Période d'essai",
+        "retraite": "Retraite",
+        "score": "Tes points",
+        "brut": "Salaire brut",
+        "roue": "Location de la roue",
+        "air": "Air respiré",
+        "sourire": "Absence de sourire",
+        "net": "Il te reste"
+      },
+      "femme": "Égalité salariale : à l'étude depuis 1972.",
+      "tampon": "EMBAUCHÉ",
+      "tampon_femme": "EMBAUCHÉE",
+      "signe": "Signé pour toi par la direction",
+      "de": "Ressources humaines",
+      "adresse": "ne-pas-repondre@la-boite.biz",
+      "maintenant": "à l'instant",
+      "objet": "Votre candidature",
+      "mail": [
+        "Bonjour %s,",
+        "Nous avons étudié votre candidature avec la plus grande attention (4 secondes).",
+        "Malgré toutes ses qualités, nous avons le regret de ne pas pouvoir y donner une suite favorable. Le poste a été confié à %g, dont le profil correspondait mieux à nos valeurs.",
+        "Nous conservons votre CV dans notre vivier de talents. C'est le nom de la corbeille.",
+        "Nous vous souhaitons une pleine réussite dans vos recherches."
+      ],
+      "cordialement": "Cordialement,",
+      "signature": "Le service des Ressources humaines",
+      "bas": "Ce message est automatique. Vos sentiments aussi."
+    },
+    "legende": "Les cases",
+    "fermer": "Fermer",
+    "cases": {
+      "promotion": [
+        "Promotion",
+        "Tu avances de 3 cases."
+      ],
+      "retrogradation": [
+        "Rétrogradation",
+        "Tu recules de 3 cases."
+      ],
+      "raccourci": [
+        "Raccourci",
+        "Tu files plus loin sur le plateau."
+      ],
+      "denonciation": [
+        "Dénonciation",
+        "Le dé désigne un collègue : il recule de 3 cases."
+      ],
+      "convocation": [
+        "Convocation",
+        "Tu tires quelqu'un de devant jusqu'à ta case."
+      ],
+      "banane": [
+        "Peau de banane",
+        "Pose-la où tu veux : le premier qui passe glisse de 3 cases."
+      ],
+      "vote": [
+        "Vote de licenciement",
+        "Tout le monde vote : le plus désigné recule de 4 cases."
+      ],
+      "duel": [
+        "Duel",
+        "Un mini-jeu contre un adversaire : +4 si tu gagnes, -4 si tu perds."
+      ],
+      "mutation": [
+        "Mutation",
+        "Le dé désigne quelqu'un : vous échangez vos places."
+      ],
+      "foule": [
+        "Mouvement de foule",
+        "Les candidats déboulent à tous les étages : les cases paires reculent de 3."
+      ],
+      "chien": [
+        "Engueulade",
+        "Un chien te crie dessus : tu passes ton prochain tour."
+      ],
+      "restructuration": [
+        "Restructuration",
+        "Les dés disent qui recule, et de 3 à 5 cases."
+      ],
+      "plan_social": [
+        "Plan social",
+        "Pendant 3 tours, les cases spéciales font reculer de 3."
+      ],
+      "epreuve": [
+        "Épreuve des RH",
+        "Il faut 4, 5 ou 6 pour passer la porte. Sinon, direction les tréfonds."
+      ],
+      "porte": [
+        "Porte",
+        "Fais au moins le chiffre gravé dessus. Une porte ouverte l'est pour tous."
+      ],
+      "sortie": [
+        "Sortie",
+        "Tu quittes les tréfonds tout de suite."
+      ],
+      "pousse": [
+        "Cadence accélérée",
+        "On te pousse 4 cases plus loin."
+      ]
+    },
+    "couleur_joueur": "Ta couleur : cheveux, tenue et téléphone",
+    "passe": "Voté",
+    "connexion": "Connexion au PC...",
+    "perdu": "Connexion perdue. On réessaie...",
+    "pc_absent": "Le jeu n'est pas ouvert sur le PC.",
+    "plein": "Il y a déjà 8 candidats. Attends qu'une place se libère, puis réessaie.",
+    "en_cours": "La partie a commencé sans toi. Réessaie quand elle sera finie.",
+    "exclu": "L'hôte t'a retiré de la partie.",
+    "ailleurs": "Ton personnage est ouvert dans un autre onglet.",
+    "reessayer": "Réessayer",
+    "reprendre_ici": "Reprendre ici",
+    "modele_ko": "Aperçu 3D indisponible : regarde la télé.",
+    "onglets": {
+      "profil": "Identité",
+      "cheveux": "Cheveux",
+      "tenue": "Tenue",
+      "visage": "Visage"
+    },
+    "nom": "Ton nom",
+    "nom_aide": "Écris ton nom",
+    "je_suis": "Je suis",
+    "peau": "Couleur de peau",
+    "coiffure": "Coiffure",
+    "tenue": "Tenue",
+    "lunettes": "Lunettes",
+    "expression": "Expression",
+    "difficulte": "Difficulté",
+    "pret": "Postuler",
+    "nom_manque": "Écris ton nom sur le CV",
+    "cv_titre": "Curriculum vitæ",
+    "cv": [
+      [
+        "Poste visé",
+        "Celui du Boss"
+      ],
+      [
+        "Expérience",
+        "12 stages"
+      ],
+      [
+        "Qualité",
+        "Dit oui à tout"
+      ]
+    ],
+    "modifier": "Reprendre mon dossier",
+    "attente_titre": "Dossier déposé",
+    "attente": "Tu attends sur le quai, à la télé.",
+    "partie_titre": "Direction : Boulot",
+    "partie": "Installe-toi, regarde la télé.",
+    "pause_titre": "Petite pause",
+    "pause": "L'hôte a mis la partie en pause.",
+    "candidat": "Candidat n°",
+    "couleur": "Couleur",
+    "tampons": {
+      "attente": "Candidature\nenvoyée",
+      "partie": "En route",
+      "pause": "En pause"
+    },
+    "refus": {
+      "plein": "Salle d'attente pleine",
+      "en_cours": "Entretien en cours",
+      "exclu": "Candidature refusée",
+      "ailleurs": "Dossier déjà ouvert"
+    },
+    "des": {
+      "moi": "À toi !",
+      "autre": "Au tour de %s",
+      "regarde": "Regarde la télé.",
+      "aide": "Balaye vers le haut",
+      "plus_fort": "Un peu plus fort !",
+      "roule": "Ça roule...",
+      "double": "Double !",
+      "encore": "Tu gagnes un dé de plus",
+      "or": "Avec un dé d'or : de 1 à 6",
+      "argent": "Avec un dé d'argent : de 1 à 4",
+      "bronze": "Avec un dé de bronze : 1 ou 2",
+      "normal": "Prends ton dé",
+      "vide": "Avec qui vas-tu échanger ta place ?",
+      "recul": "Qui va déménager, et de combien ?",
+      "choisis_recul": "Qui fais-tu déménager ?",
+      "etage": "Étage %s",
+      "choisis": "À toi de choisir !",
+      "vote": "Vote !",
+      "choisis_vote": "Qui faut-il licencier ?",
+      "choisis_convocation": "Qui tires-tu jusqu'à ta case ?",
+      "choisis_banane": "Où poses-tu ta peau de banane ?",
+      "choisis_duel": "Qui veux-tu affronter ?",
+      "choisis_txt": "Avec qui échanges-tu ta place ?",
+      "choisit": "%s choisit",
+      "case": "Case %s",
+      "vide_denonciation": "Qui vas-tu dénoncer ? Le dé décide",
+      "vide_vote_egal": "Égalité ! Le dé décide qui recule",
+      "choisis_denonciation": "Qui dénonces-tu ?",
+      "choisis_vote_egal": "Qui recule ?",
+      "action_autre": "%s doit appuyer"
+    },
+    "attente_noms": "On attend %s",
+    "coucou": "Faire coucou"
+  }
+}

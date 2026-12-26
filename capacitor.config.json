@@ -1,0 +1,10 @@
+{
+  "appId": "party.superrealisticoffice.telephone",
+  "appName": "Office Party",
+  "webDir": "www",
+  "zoomEnabled": false,
+  "backgroundColor": "#5d202cff",
+  "loggingBehavior": "debug",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false },
+  "server": { "androidScheme": "https" }
+}

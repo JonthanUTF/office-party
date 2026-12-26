@@ -1,0 +1,45 @@
+name: Android
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NUMERO: ${{ github.run_number }}
+      VERSION: 0.1.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npx cap sync android
+      - name: Cle de signature
+        env:
+          CLE: ${{ secrets.ANDROID_CLE_BASE64 }}
+        run: |
+          if [ -n "$CLE" ]; then echo "$CLE" | base64 -d > "$RUNNER_TEMP/cle.keystore"; echo "CLE_FICHIER=$RUNNER_TEMP/cle.keystore" >> "$GITHUB_ENV"; fi
+      - name: Compiler
+        working-directory: android
+        env:
+          CLE_MOT_DE_PASSE: ${{ secrets.ANDROID_CLE_MOT_DE_PASSE }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$CLE_FICHIER" ]; then ./gradlew assembleRelease --no-daemon; cp app/build/outputs/apk/release/app-release.apk ../OfficeParty.apk
+          else ./gradlew assembleDebug --no-daemon; cp app/build/outputs/apk/debug/app-debug.apk ../OfficeParty.apk; fi
+      - uses: actions/upload-artifact@v4
+        with: { name: OfficeParty-apk, path: OfficeParty.apk }
+      - name: Publier (adresse fixe pour le QR code)
+        if: env.CLE_FICHIER != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$VERSION" OfficeParty.apk --title "Office Party $VERSION" --notes "Application Android." --latest

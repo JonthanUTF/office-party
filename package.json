@@ -1,0 +1,23 @@
+{
+  "name": "office-party-telephone",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Super Realistic Office Party : l'application telephone (manette). Le jeu tourne sur un PC du meme Wi-Fi.",
+  "type": "module",
+  "scripts": {
+    "ecrans": "node outils/ecrans.js",
+    "sync": "cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/barcode-scanner": "^4.1.0",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
+    "pont": "file:pont"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "esbuild": "^0.28.2"
+  }
+}

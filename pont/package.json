@@ -1,0 +1,11 @@
+{
+  "name": "pont",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Partie native : connexion au PC (certificat verifie par son empreinte), micro brut, vibrations, ecran allume",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "type": "module",
+  "peerDependencies": { "@capacitor/core": ">=9.0.0" },
+  "capacitor": { "ios": { "src": "ios" }, "android": { "src": "android" } }
+}

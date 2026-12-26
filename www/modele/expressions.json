@@ -1,0 +1,122 @@
+{
+ "shapes": [
+  "blink",
+  "blink_l",
+  "blink_r",
+  "blush",
+  "blush_off",
+  "brow_angry",
+  "brow_down",
+  "brow_sad",
+  "brow_up",
+  "brow_up_l",
+  "brow_up_r",
+  "eye_angry",
+  "eye_half",
+  "eye_happy",
+  "eye_sad",
+  "eye_wide",
+  "frown",
+  "look_dn",
+  "look_l",
+  "look_r",
+  "look_up",
+  "mouth_open",
+  "mouth_wide",
+  "pucker",
+  "smile",
+  "smirk_l",
+  "smirk_r",
+  "teeth",
+  "tongue"
+ ],
+ "expressions": {
+  "neutral": {},
+  "happy": {
+   "smile": 0.9,
+   "eye_happy": 0.45,
+   "brow_up": 0.25,
+   "blush": 0.4,
+   "teeth": 0.6,
+   "mouth_open": 0.12
+  },
+  "laugh": {
+   "smile": 1,
+   "mouth_open": 0.9,
+   "eye_happy": 1,
+   "teeth": 1,
+   "tongue": 1,
+   "brow_up": 0.5,
+   "blush": 0.7,
+   "mouth_wide": 0.3
+  },
+  "sad": {
+   "frown": 1,
+   "brow_sad": 1,
+   "eye_sad": 1,
+   "look_dn": 0.6
+  },
+  "cry": {
+   "frown": 1,
+   "mouth_open": 0.45,
+   "brow_sad": 1,
+   "eye_sad": 1,
+   "blink": 0.35,
+   "mouth_wide": 0.3,
+   "blush": 0.5,
+   "teeth": 0.3
+  },
+  "angry": {
+   "frown": 0.5,
+   "mouth_open": 0.22,
+   "teeth": 0.9,
+   "brow_angry": 1,
+   "eye_angry": 1,
+   "mouth_wide": 0.2,
+   "blush_off": 0.5
+  },
+  "surprised": {
+   "mouth_open": 0.75,
+   "pucker": 0.35,
+   "eye_wide": 1,
+   "brow_up": 1
+  },
+  "smug": {
+   "smirk_l": 1,
+   "brow_up_l": 1,
+   "eye_half": 0.6,
+   "brow_down": 0.15
+  },
+  "sleepy": {
+   "eye_half": 1,
+   "brow_sad": 0.35,
+   "mouth_open": 0.2,
+   "look_dn": 0.3
+  },
+  "wink": {
+   "blink_l": 1,
+   "smile": 0.8,
+   "brow_up_r": 0.3,
+   "teeth": 0.4,
+   "mouth_open": 0.1
+  },
+  "cheeky": {
+   "smile": 0.8,
+   "tongue": 1,
+   "mouth_open": 0.3,
+   "eye_happy": 0.3
+  },
+  "embarrassed": {
+   "smile": 0.3,
+   "brow_sad": 0.6,
+   "blush": 1,
+   "look_dn": 0.6,
+   "mouth_wide": 0.2
+  },
+  "determined": {
+   "brow_angry": 0.6,
+   "eye_half": 0.25,
+   "frown": 0.15
+  }
+ }
+}

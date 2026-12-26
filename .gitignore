@@ -1,0 +1,11 @@
+node_modules/
+ios/App/build/
+ios/App/CapApp-SPM/symlinks/
+android/.gradle/
+android/build/
+android/app/build/
+*.keystore
+*.jks
+*.p8
+*.p12
+*.mobileprovision
