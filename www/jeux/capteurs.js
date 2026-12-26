@@ -45,35 +45,35 @@ export function jpeg(c) { for (const q of [.7, .55, .4, .25]) { const s = c.toDa
 export function fermerCamera() { if (flux) flux.getTracks().forEach(t => t.stop()); flux = video = null; }
 
 // ---------------------------------------------------------------- micro : seulement un niveau, un souffle, une hauteur. La voix ne quitte pas le telephone.
-export const micro = { niveau: 0, souffle: 0, note: 0, fond: -55 };
-let ana = null, audio = null, fluxM = null, boucle = 0, natif = null, bq = [0, 0, 0, 0];
-/** Un niveau (dB) et la part des tres basses frequences -> niveau, souffle, note */
-function juger(t, db, part, hz) {
-  micro.db = db; const n = borne((db - micro.fond - 6) / 30, 0, 1); micro.niveau += (n - micro.niveau) * (n > micro.niveau ? .6 : .25);
-  const k = borne((part - .45) / .35, 0, 1), y = n * k; micro.souffle += (y - micro.souffle) * (y > micro.souffle ? .5 : .3);      // un souffle pres du micro, c'est surtout des tres basses frequences
-  micro.note = n > .15 && k < .8 ? hauteur(t, hz) : 0;
+export const micro = { niveau: 0, souffle: 0, note: 0, fond: -55, fort: null };
+let ana = null, audio = null, fluxM = null, boucle = 0, natif = null;
+/** Le son (2048 points) et son niveau (dB) -> niveau, souffle, note */
+function juger(t, db, hz) {
+  micro.db = db; if (db < micro.fond) micro.fond += Math.max(-.4, (db - micro.fond) * .03);      // piece mesuree trop fort (quelqu'un parlait) : on redescend tout seul
+  const large = Math.max(9, ((micro.fort ?? micro.fond + 24) - micro.fond) * .8), seuil = Math.max(4, large * .18), n = borne((db - micro.fond - seuil) / (large - seuil), 0, 1); micro.niveau += (n - micro.niveau) * (n > micro.niveau ? .6 : .25);
+  const h = n > .05 ? hauteur(t, hz) : 0, voix = h > 75 && h < 650, y = n * (voix ? .2 : 1);      // un souffle est un bruit sans note, grave ou non (beaucoup de micros coupent le grave) ; une voix a une note
+  micro.souffle += (y - micro.souffle) * (y > micro.souffle ? .5 : .3); micro.note = n > .15 && voix ? h : 0;
 }
 let memoire = new Float32Array(2048);
 /** Un morceau de son de l'application (Int16) */
 function entendre(p, hz) {
-  let s = 0, b = 0, [x1, x2, y1, y2] = bq; const w = 2 * Math.PI * 260 / hz, c = Math.cos(w), al = Math.sin(w) / Math.SQRT2, a0 = 1 + al;      // passe-bas de Butterworth a 260 Hz
-  for (const q of p) { const v = q / 32768, y = ((1 - c) / 2 * (v + 2 * x1 + x2) + 2 * c * y1 - (1 - al) * y2) / a0; x2 = x1; x1 = v; y2 = y1; y1 = y; s += v * v; b += y * y; } bq = [x1, x2, y1, y2];
+  let s = 0; for (const q of p) s += (q / 32768) ** 2;
   const l = Math.min(2048, p.length), m = new Float32Array(2048); m.set(memoire.subarray(l)); for (let i = 0; i < l; i++) m[2048 - l + i] = p[p.length - l + i] / 32768; memoire = m;
-  juger(m, 10 * Math.log10(s / p.length + 1e-9), b / (s + 1e-9), hz);
+  juger(m, 10 * Math.log10(s / p.length + 1e-9), hz);
 }
 export async function ouvrirMicro() {
   if (window.NATIF && window.NATIF.micro) { if (natif) return true; natif = await window.NATIF.micro(entendre); if (natif) return true; }      // application : son brut, sans les filtres du navigateur
   if (ana) { if (audio.state === 'suspended') await audio.resume(); return true; }
   try { fluxM = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch { return false; }
-  audio = new (window.AudioContext || window.webkitAudioContext)(); await audio.resume(); ana = audio.createAnalyser(); ana.fftSize = 2048; ana.smoothingTimeConstant = .2; audio.createMediaStreamSource(fluxM).connect(ana);
-  const t = new Float32Array(2048), f = new Float32Array(1024), hz = audio.sampleRate / 2048;
+  audio = new (window.AudioContext || window.webkitAudioContext)(); await audio.resume(); ana = audio.createAnalyser(); ana.fftSize = 2048; audio.createMediaStreamSource(fluxM).connect(ana);
+  const t = new Float32Array(2048);
   const lire = () => {
-    ana.getFloatTimeDomainData(t); ana.getFloatFrequencyData(f); let s = 0; for (const v of t) s += v * v;
-    let bas = 0, tout = 1e-9; for (let i = 1; i < 400; i++) { const p = 10 ** (f[i] / 10); tout += p; if (i * hz < 260) bas += p; }
-    juger(t, 10 * Math.log10(s / 2048 + 1e-9), bas / tout, audio.sampleRate);
+    ana.getFloatTimeDomainData(t); let s = 0; for (const v of t) s += v * v; juger(t, 10 * Math.log10(s / 2048 + 1e-9), audio.sampleRate);
   }; boucle = setInterval(lire, 40); return true;
 }
 function hauteur(t, sr) { let mieux = 0, r0 = 0, l = 0; for (let i = 0; i < 1024; i++) r0 += t[i] * t[i]; for (let d = Math.floor(sr / 900); d < Math.min(1023, sr / 80); d++) { let r = 0; for (let i = 0; i < 1024; i += 2) r += t[i] * t[i + d]; r *= 2 / r0; if (r > mieux + .02) { mieux = r; l = d; } } return mieux > .6 ? sr / l : 0; }
 /** Mesure le bruit de la piece pendant ms */
-export async function ecouterPiece(ms = 2000) { const v = []; for (let i = 0; i < ms / 50; i++) { await new Promise(r => setTimeout(r, 50)); v.push(micro.db || -60); } v.sort((a, b) => a - b); micro.fond = Math.max(-62, Math.min(-22, v[Math.floor(v.length * .8)])); }
+export async function ecouterPiece(ms = 2000) { const v = []; for (let i = 0; i < ms / 50; i++) { await new Promise(r => setTimeout(r, 50)); v.push(micro.db || -60); } v.sort((a, b) => a - b); micro.fond = Math.max(-75, Math.min(-22, v[Math.floor(v.length * .25)])); }
+/** Reglage par joueur : il souffle (ou crie) fort pendant ms, et c'est SON maximum. Rend faux si on n'a presque rien entendu */
+export async function mesurerFort(ms = 1800) { const v = []; for (let i = 0; i < ms / 40; i++) { await new Promise(r => setTimeout(r, 40)); v.push(micro.db ?? -90); } v.sort((a, b) => a - b); const f = v[Math.floor(v.length * .7)]; if (f - micro.fond < 7) return false; micro.fort = f; return true; }
 export function fermerMicro() { if (natif) { natif(); natif = null; } clearInterval(boucle); if (fluxM) fluxM.getTracks().forEach(t => t.stop()); if (audio) audio.close(); ana = audio = fluxM = null; micro.niveau = micro.souffle = micro.note = 0; }
