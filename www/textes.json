@@ -255,6 +255,16 @@
       "action_autre": "%s doit appuyer"
     },
     "attente_noms": "On attend %s",
-    "coucou": "Faire coucou"
+    "coucou": "Faire coucou",
+    "pause_cafe": {
+      "titre": "Pause café",
+      "numero": "Prochain mini-jeu : %a sur %b",
+      "points": "points",
+      "point": "point",
+      "place": ", %r place",
+      "bouton": "Je suis prêt",
+      "annuler": "Attends, mon café",
+      "ok": "On attend les autres."
+    }
   }
 }

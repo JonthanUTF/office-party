@@ -60,7 +60,7 @@ function recevoir(m) {
 }
 // ---------------------------------------------------------------- legende des cases, a tout moment du plateau (couleurs et dessins : case_plateau.gd)
 const CASES = {'promotion': ['#2f9e5b', '+%d'], 'retrogradation': ['#e23a4a', '-%d'], 'raccourci': ['#2c86d8', 'raccourci'], 'denonciation': ['#d8362f', 'denonciation'], 'convocation': ['#4257c9', 'convocation'], 'banane': ['#d99a12', 'banane'], 'vote': ['#2b2440', 'vote'], 'duel': ['#e0559a', 'duel'], 'mutation': ['#7d52c4', 'mutation'], 'foule': ['#f0823a', 'foule'], 'chien': ['#b9792a', 'chien'], 'restructuration': ['#26a3a0', 'restructuration'], 'plan_social': ['#3b3550', 'plan_social'], 'porte': ['#8c1f38', 'porte'], 'epreuve': ['#b3121f', 'epreuve'], 'sortie': ['#f6c448', 'sortie'], 'pousse': ['#e8792e', '+%d']};
-function legende(m) { $('cases_btn').hidden = !(m.phase === 'partie' && !m.pause && !m.jeu && !(m.tour && m.tour.quoi === 'fin') && !(m.tour && m.tour.moi && m.tour.quoi !== 'evenement') && !(m.tour && m.tour.quoi === 'vote')); if ($('cases_btn').hidden) $('cases').hidden = true; }
+function legende(m) { $('cases_btn').hidden = !(m.phase === 'partie' && m.mode !== 'travail' && !m.pause && !m.jeu && !(m.tour && m.tour.quoi === 'fin') && !(m.tour && m.tour.moi && m.tour.quoi !== 'evenement') && !(m.tour && m.tour.quoi === 'vote')); if ($('cases_btn').hidden) $('cases').hidden = true; }
 $('cases_btn').textContent = T.legende; $('cases_btn').onclick = () => { $('cases').hidden = false; }; $('cases_ko').textContent = T.fermer; $('cases_ko').onclick = () => { $('cases').hidden = true; };
 $('cases_liste').append(...Object.entries(T.cases).map(([k, [a, b]]) => { const [c, p] = CASES[k], r = el('span', { className: 'rond' }, p.includes('%d') ? p.replace('%d', k === 'pousse' ? 4 : 3) : el('img', { src: `/jeux/ui/case_${p}.png`, alt: '' })); r.style.background = c; return el('li', {}, r, el('div', {}, el('b', {}, a), el('p', {}, b))); }));
 // ---------------------------------------------------------------- vote pour passer une scene (a la majorite)
@@ -89,7 +89,7 @@ function finPartie(t) {
 }
 function lancerDes(t) {
   finPartie(t && t.quoi === 'fin' ? t : null); if (t && t.quoi === 'fin') t = { quoi: 'evenement', genre: 'fin', moi: t.moi, nom: t.nom, titre: T.fin.embauche.replace('%s', t.embauche), texte: t.moi ? '' : T.fin.attends };
-  const S = $('des'); S.hidden = !t; if (!t) { dernierTour = ''; return; }
+  const S = $('des'); S.hidden = !t; if (t && t.quoi === 'pause_cafe') return pauseCafe(t); if (!t) { dernierTour = ''; return; }
   if (t.rappel && t.moi && navigator.vibrate) navigator.vibrate([200, 80, 200, 80, 200]);
   const cle = JSON.stringify({ ...t, rappel: 0 }); if (cle === dernierTour) return; dernierTour = cle; geste = null;
   S.className = ''; $('pile').onclick = null; if (['evenement', 'choix', 'vote', 'action'].includes(t.quoi)) return evenement(t);
@@ -98,6 +98,15 @@ function lancerDes(t) {
   $('des_txt').textContent = r ? (t.double && t.moi ? D.encore : '') : a ? D[bonus === 'recul' ? 'recul' : t.des[0] === 'vide' ? (D['vide_' + t.genre] ? 'vide_' + t.genre : 'vide') : bonus || 'normal'] : D.regarde; $('des_aide').textContent = a ? D.aide : r ? (t.valeurs.length > 1 ? t.valeurs.join(' + ') + ' = ' : '') + t.total : ''; $('fleches').hidden = !a;
   const P = $('pile'); P.style.cssText = ''; P.className = ''; P.replaceChildren(...(t.moi || r ? t.des || [] : []).map((x, i) => de(x, r ? t.valeurs[i] : 1 + Math.floor(Math.random() * MAXI[x]))).reverse());
   if (a) { P.className = 'arrive'; if (navigator.vibrate) navigator.vibrate([60, 60, 60]); } else if (t.moi && t.quoi === 'roule') P.className = 'parti';
+}
+/** « J'adore travailler » : entre deux mini-jeux, chacun dit quand il est pret ; il peut changer d'avis. Le bouton reste le meme : un appui n'est jamais perdu quand les chiffres changent */
+function pauseCafe(t) {
+  const cle = JSON.stringify(t); if (cle === dernierTour) return; const nouveau = !dernierTour.includes('"pause_cafe"'); dernierTour = cle; geste = null; const C = T.pause_cafe, P = $('pile');
+  $('des').className = 'action moi pause_cafe' + (t.ok ? ' pret' : ''); $('fleches').hidden = true; P.onclick = null; $('des_titre').textContent = C.titre; $('des_txt').textContent = C.numero.replace('%a', t.numero).replace('%b', t.sur); $('des_aide').textContent = t.ok ? C.ok : '';
+  if (P.className !== 'cafe') { P.style.cssText = ''; P.className = 'cafe'; P.replaceChildren(el('p', { className: 'note' }, el('b'), el('span')), el('div', { className: 'demande' }, el('button', { type: 'button', className: 'valide' }))); }
+  const b = P.querySelector('button'); P.querySelector('.note b').textContent = t.points; P.querySelector('.note span').textContent = C[t.points > 1 ? 'points' : 'point'] + (t.numero > 1 ? C.place.replace('%r', t.rang === 1 ? '1re' : t.rang + 'e') : '');
+  b.textContent = t.ok ? C.annuler : C.bouton; b.style.setProperty('--c', t.ok ? '#6f6485' : '#2f9e5b'); b.disabled = false; b.onclick = () => { b.disabled = true; setTimeout(() => { b.disabled = false; }, 1500); envoyer({ t: 'pret_jeu', v: !t.ok }); };
+  if (nouveau && navigator.vibrate) navigator.vibrate([60, 60, 60]);
 }
 /** Rien ne bouge a la tele tant qu'il n'a pas appuye (« Me confesser ») : il voit ce qui lui arrive et c'est lui qui le declenche */
 function demande(t) {
