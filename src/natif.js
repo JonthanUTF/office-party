@@ -11,14 +11,14 @@ let pc = lire(), numero = 0, lancee = false, premier = true, depuis = 0; const p
 class Prise {
   constructor() {
     this.readyState = 0; this.id = ++numero; prises.set(this.id, this);
-    Pont.connecter({ id: this.id, url: `wss://${pc.hote}/ws`, empreinte: pc.empreinte }).catch(e => fermee(this, String(e)));
+    Pont.connecter({ id: this.id, url: `wss://${pc.hote}/ws${MARQUE && '?app=' + MARQUE}`, empreinte: pc.empreinte }).catch(e => fermee(this, String(e)));
   }
   send(d) { if (this.readyState === 1) Pont.envoyer({ d }); }
   close() { if (this.readyState > 1) return; this.readyState = 3; prises.delete(this.id); if (this.id === numero) Pont.fermer(); }
 }
 function fermee(s) { if (s.readyState === 3) return; s.readyState = 3; prises.delete(s.id); depuis = depuis || Date.now(); if (s.onclose) s.onclose({}); }
 Pont.addListener('ouvert', ({ id }) => { const s = prises.get(id); if (!s) return; s.readyState = 1; depuis = 0; secours.hidden = true; if (s.onopen) s.onopen({}); });
-Pont.addListener('message', ({ id, d }) => { const s = prises.get(id); if (s && s.onmessage) s.onmessage({ data: d }); });
+Pont.addListener('message', ({ id, d }) => { if (d === '{"t":"version"}') { vieille.hidden = false; setTimeout(() => { vieille.hidden = true; }, 9000); return; } const s = prises.get(id); if (s && s.onmessage) s.onmessage({ data: d }); });
 Pont.addListener('ferme', ({ id }) => { const s = prises.get(id); if (s) fermee(s); });
 
 let ecoute = null;
@@ -34,7 +34,7 @@ Object.defineProperty(navigator, 'vibrate', { configurable: true, value: m => { 
 const el = (n, p = {}, ...e) => { const x = Object.assign(document.createElement(n), p); x.append(...e); return x; };
 const dit = el('p', { id: 'acc_dit' }), scan = el('button', { type: 'button', className: 'gros' }, 'Scanner le QR code'), encore = el('button', { type: 'button', className: 'gros second' }, 'Rejoindre la dernière partie');
 const accueil = el('section', { id: 'accueil' }, el('div', { className: 'titre' }, el('span', {}, 'Ultimate super realistic'), el('b', {}, 'Office'), el('span', {}, 'simulator'), el('i', {}, 'Party game')), el('div', { className: 'bas' }, dit, scan, encore));
-const secours = el('button', { type: 'button', id: 'changer', hidden: true }, 'Changer de partie'); document.body.append(accueil, secours);
+const secours = el('button', { type: 'button', id: 'changer', hidden: true }, 'Changer de partie'); const vieille = el('button', { type: 'button', id: 'vieille', hidden: true, onclick: () => { vieille.hidden = true; } }, "L'app et le jeu n'ont pas la même version. Si ça bloque, mets l'app à jour."); document.body.append(accueil, secours, vieille);
 function montrer(texte = '', erreur = false) { accueil.hidden = false; secours.hidden = true; encore.hidden = !pc; dit.textContent = texte || 'Lance le jeu sur le PC, puis scanne le code affiché sur la télé.'; dit.classList.toggle('erreur', erreur); }
 /** L'adresse vient d'un QR code ou d'un lien : elle est controlee avant de servir */
 function choisir(texte) {

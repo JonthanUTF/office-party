@@ -5,4 +5,5 @@
 #accueil .bas{display:grid;gap:14px;width:100%;max-width:420px;justify-self:center}
 #acc_dit{color:var(--papier);text-align:center;font-size:18px;text-wrap:balance}#acc_dit.erreur{padding:12px 14px;border-radius:12px;background:var(--papier);color:#b3121f}
 #changer{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));z-index:19;padding:13px 26px;border-radius:40px;background:var(--papier);color:var(--encre);font:400 20px/1 Lilita,Nunito,sans-serif;box-shadow:0 5px 0 #c9b48a}
+#vieille{position:fixed;left:14px;right:14px;top:calc(12px + env(safe-area-inset-top));z-index:30;padding:13px 16px;border-radius:14px;background:var(--choisi);color:var(--encre);font-size:17px;text-align:center;box-shadow:0 5px 0 #b8912a}
 @media (orientation:landscape) and (max-height:560px){#accueil{grid-template:1fr/1fr 1fr;align-items:center}#accueil .titre b{font-size:80px}}

@@ -30369,7 +30369,7 @@ var Prise = class {
     this.readyState = 0;
     this.id = ++numero;
     prises.set(this.id, this);
-    Pont.connecter({ id: this.id, url: `wss://${pc.hote}/ws`, empreinte: pc.empreinte }).catch((e) => fermee(this, String(e)));
+    Pont.connecter({ id: this.id, url: `wss://${pc.hote}/ws${"?app=a163f5f6c11e"}`, empreinte: pc.empreinte }).catch((e) => fermee(this, String(e)));
   }
   send(d) {
     if (this.readyState === 1) Pont.envoyer({ d });
@@ -30397,6 +30397,13 @@ Pont.addListener("ouvert", ({ id }) => {
   if (s.onopen) s.onopen({});
 });
 Pont.addListener("message", ({ id, d }) => {
+  if (d === '{"t":"version"}') {
+    vieille.hidden = false;
+    setTimeout(() => {
+      vieille.hidden = true;
+    }, 9e3);
+    return;
+  }
   const s = prises.get(id);
   if (s && s.onmessage) s.onmessage({ data: d });
 });
@@ -30441,7 +30448,10 @@ var scan = el("button", { type: "button", className: "gros" }, "Scanner le QR co
 var encore = el("button", { type: "button", className: "gros second" }, "Rejoindre la derni\xE8re partie");
 var accueil = el("section", { id: "accueil" }, el("div", { className: "titre" }, el("span", {}, "Ultimate super realistic"), el("b", {}, "Office"), el("span", {}, "simulator"), el("i", {}, "Party game")), el("div", { className: "bas" }, dit, scan, encore));
 var secours = el("button", { type: "button", id: "changer", hidden: true }, "Changer de partie");
-document.body.append(accueil, secours);
+var vieille = el("button", { type: "button", id: "vieille", hidden: true, onclick: () => {
+  vieille.hidden = true;
+} }, "L'app et le jeu n'ont pas la m\xEAme version. Si \xE7a bloque, mets l'app \xE0 jour.");
+document.body.append(accueil, secours, vieille);
 function montrer(texte = "", erreur = false) {
   accueil.hidden = false;
   secours.hidden = true;
