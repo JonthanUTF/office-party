@@ -6,7 +6,7 @@ export class Demo {
   apres(ms, f) { const m = setTimeout(() => { this.minuteries.delete(m); f(); }, ms); this.minuteries.add(m); }
   dire(m) { if (this.readyState === 1 && this.onmessage) this.onmessage({ data: JSON.stringify(m) }); }
   close() { this.readyState = 3; for (const m of this.minuteries) clearTimeout(m); if (this.garde !== null) localStorage.setItem('upg_jeton', this.garde); }
-  etat() { const c = this.config; this.dire({ ...copie(D.etat), phase: this.tour || this.jeu ? 'partie' : 'salon', pret: this.pret, nom: c.nom, teinte: c.teinte, prises: [], prets: this.pret ? 1 : 0, total: 1, attend: [], tour: this.tour, jeu: this.jeu }); }
+  etat() { const c = this.config; this.dire({ ...copie(D.etat), phase: this.tour || this.jeu ? 'partie' : 'salon', pret: this.pret, nom: c.nom, teinte: c.teinte, prises: [], prets: this.pret ? 1 : 0, total: 1, attend: [], candidats: this.tour || this.jeu ? null : [{ place: 0, nom: c.nom || 'Toi', couleur: (D.salut.catalogue.teintes[c.teinte] || {}).hex || D.salut.couleur, pret: this.pret, cfg: c }], tour: this.tour, jeu: this.jeu }); }
   send(texte) {
     const m = JSON.parse(texte), nom = () => this.config.nom || 'Toi';
     if (m.t === 'ping') return this.dire({ t: 'pong' });

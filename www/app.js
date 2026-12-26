@@ -75,8 +75,8 @@ function minijeu(m) {
   chargeMj = chargeMj || import('/jeux/socle.js').then(x => { mj = x; if (voulu) mj.maj(voulu, $('jeu'), envoyer); }).catch(e => { console.error(e); chargeMj = null; });
 }
 // ---------------------------------------------------------------- lancer de des : le telephone envoie un geste (ecart, force), jamais un chiffre
-const POINTS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }, MAXI = { normal: 6, or: 6, argent: 4, bronze: 2 };
-function de(type, n) { if (type === 'vide' || type === 'recul') return el('div', { className: 'de ' + type }, type === 'vide' ? '?' : '-?'); const d = el('div', { className: 'de ' + type }, ...Array.from({ length: 9 }, (_, i) => el('i', { className: POINTS[n].includes(i) ? 'on' : '' }))); d.dataset.n = n; return d; }
+const MAXI = { normal: 6, or: 6, argent: 4, bronze: 2 };
+function de(type, n) { if (type === 'vide' || type === 'recul') return el('div', { className: 'de ' + type }, el('img', { src: `/jeux/ui/obj_de_${type}.webp`, alt: '' }), el('b', {}, type === 'vide' ? '?' : '-?')); const d = el('div', { className: 'de ' + type }, el('img', { src: `/jeux/ui/obj_de_${type}_${n}.webp`, alt: String(n) })); d.dataset.n = n; return d; }
 let geste = null, dernierTour = '';
 /** Fin de partie : le contrat pour l'embauche ; pour les autres, d'abord la nouvelle, puis le mail de refus. Reste affiche jusqu'au retour en salle d'attente */
 let derniereFin = '';
@@ -124,20 +124,31 @@ $('des').onpointerup = $('des').onpointercancel = e => {
   envoyer({ t: 'lancer', x: Math.max(-1, Math.min(1, Math.atan2(vx, vy) / 1.05)), y: Math.max(0, Math.min(1, (vy / H - .35) / 2.65)) });
 };
 
+/** Dossier depose : les photos d'identite de tous les candidats, en gris tant qu'ils ne sont pas prets. Le CV reste la, invisible : c'est lui qui dessine les photos */
+let fiches = '', rangement = 0; function classeur(oui, avant) {
+  const D = $('dossier'); clearTimeout(rangement); if (!oui) { D.classList.remove('attente'); fiches = ''; return; }
+  if (avant && !avant.pret && avant.phase !== 'partie' && !D.classList.contains('attente')) rangement = setTimeout(() => D.classList.add('attente'), 900); else D.classList.add('attente');      // le tampon frappe le CV, puis il file dans la chemise
+  const l = etat.candidats || [], n = `${etat.prets} / ${etat.total}`; if ($('compte').textContent !== n) { $('compte').textContent = n; $('compte').className = ''; void $('compte').offsetWidth; $('compte').className = 'frappe'; } $('compte').setAttribute('aria-label', n);
+  $('feuille').className = l.length < 5 ? 'peu' : ''; const cle = JSON.stringify(l); if (cle !== fiches) {
+    const vus = new Map([...$('feuille').querySelectorAll('.identite')].map(x => [x.dataset.cle, x])); fiches = cle;
+    $('feuille').replaceChildren($('suite_titre'), ...l.map(c => { const k = JSON.stringify([c.place, c.nom, c.cfg]); let x = vus.get(k); if (!x) { x = el('div', { className: 'identite neuf' }, el('canvas'), el('b', {}, c.nom)); x.dataset.cle = k; x.style.setProperty('--qui', c.couleur); x.cfg = c.cfg; } x.classList.toggle('ok', c.pret); return x; }));
+  }
+  photos();
+}
+const photos = () => { if (!apercu || !fiches) return; const l = [...$('feuille').querySelectorAll('.identite')].filter(x => !x.fait); if (l.length) setTimeout(() => apercu.vignettes(l.filter(x => x.isConnected).map(x => { x.fait = true; return { c: x.firstChild, cfg: x.cfg, cadre: 'tete', peau: (cat.peaux.find(p => p.id === x.cfg.peau) || cat.peaux[0]).hex }; })), 60); };
+
 function etape(avant) {
   const p = etat.phase === 'partie', envoye = p || etat.pret, cle = p ? (etat.pause ? 'pause' : 'partie') : 'attente'; ecran('dossier'); lancerDes(p && !etat.pause ? etat.tour : null);
-  $('chemise').hidden = envoye; $('suite').hidden = !envoye; $('nom').readOnly = envoye;
+  classeur(envoye && !p, avant); $('chemise').hidden = envoye; $('suite').hidden = !envoye; $('nom').readOnly = envoye;
   if (!envoye) { $('tampon').hidden = true; if (avant && (avant.pret || avant.phase === 'partie')) { zoom(); panneau(); } return; }
-  $('suite_titre').textContent = T[cle + '_titre']; $('suite_txt').textContent = T[cle]; $('modifier').hidden = $('file').hidden = $('coucou').hidden = p;
-  const noms = p ? [] : etat.attend || []; $('attend').hidden = !noms.length; $('attend').textContent = T.attente_noms.replace('%s', noms.slice(0, 3).join(', ') + (noms.length > 3 ? '...' : ''));
-  $('file').replaceChildren(...Array.from({ length: etat.total }, (_, i) => el('i', { className: i < etat.prets ? 'on' : '' }))); $('file').setAttribute('aria-label', `${etat.prets} / ${etat.total}`);
+  $('suite_titre').textContent = T[cle + '_titre']; $('suite_txt').textContent = T[cle]; $('modifier').hidden = $('coucou').hidden = p;
   if ($('tampon').textContent !== T.tampons[cle] || $('tampon').hidden) { $('tampon').hidden = true; $('tampon').textContent = T.tampons[cle]; void $('tampon').offsetWidth; $('tampon').hidden = false; $('nom').blur(); if (apercu) { apercu.zoom(false); apercu.jouer('Chr_Cheer', false); } }
 }
 
 // ---------------------------------------------------------------- createur
 async function chargerApercu() {
   if (apercu) return;
-  try { const { creerApercu } = await import('/avatar3d.js'); apercu = await creerApercu($('vue')); montrer(); zoom(); apercu.montrer(!$('dossier').hidden); apercu.jouer('Chr_Wave', false); }
+  try { const { creerApercu } = await import('/avatar3d.js'); apercu = await creerApercu($('vue')); montrer(); zoom(); photos(); apercu.montrer(!$('dossier').hidden); apercu.jouer('Chr_Wave', false); }
   catch (e) { console.warn('apercu 3D', e); $('vue_ko').hidden = false; }
 }
 const zoom = () => { if (apercu) apercu.zoom(['cheveux', 'visage'].includes(onglet)); }, peau = () => cat.peaux.find(p => p.id === cfg.peau), niveau = (g, p) => cat.difficultes[g + (p.blanche ? '_blanche' : '_autre')];
@@ -187,6 +198,6 @@ $('pret').onclick = () => {
   if (!cfg.nom.trim()) { const n = $('nom'); n.classList.remove('oubli'); void n.offsetWidth; n.classList.add('oubli'); return n.focus(); }
   clearTimeout(attenteEnvoi); envoyer({ t: 'profil', config: cfg }); envoyer({ t: 'pret', v: true });
 };
-$('coucou').onclick = () => { envoyer({ t: 'coucou' }); if (apercu) apercu.jouer('Chr_Wave', false); };
+$('coucou').onclick = () => { envoyer({ t: 'coucou' }); const b = $('coucou'); b.classList.remove('sonne'); void b.offsetWidth; b.classList.add('sonne'); if (apercu) apercu.jouer('Chr_Wave', false); };
 $('modifier').onclick = () => envoyer({ t: 'pret', v: false });
 message(T.connexion); connecter();

@@ -2,7 +2,7 @@
 const path = require('path'), http = require('http'), fs = require('fs'), crypto = require('crypto'), M = path.join(__dirname, '../../node/node_modules/');
 const { lancerJeu, dors } = require('../../node/test/outils'), WebSocket = require(M + 'ws'), puppeteer = require(M + 'puppeteer-core'), esbuild = require('esbuild');
 const out = process.argv[2] || '.', port = +(process.argv[3] || 9801), www = path.join(__dirname, '../www'); fs.mkdirSync(out, { recursive: true }); let ko = 0; const v = (n, ok, x = '') => { if (!ok) ko++; console.log(ok ? 'ok   ' : 'ECHEC', n, ok ? '' : x); };
-const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png' };
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp' };
 const FAUX = `export const App={addListener(){},minimizeApp(){},getLaunchUrl:async()=>null};export const CapacitorBarcodeScannerTypeHint={QR_CODE:0};export const CapacitorBarcodeScanner={scanBarcode:async()=>({ScanResult:window.__qr})};
 const l={};window.__dire=(n,d)=>l[n]&&l[n](d);export const Pont={addListener(n,f){l[n]=f},connecter:async o=>{const r=await window.__connecter(o);if(r)throw new Error(r)},envoyer:o=>window.__envoyer(o.d),fermer:()=>window.__fermer(),vibrer:o=>{(window.__vib=window.__vib||[]).push(o.motif)},eveiller(){},ouvrirMicro:async()=>({ok:true}),fermerMicro(){}};`;
 (async () => {

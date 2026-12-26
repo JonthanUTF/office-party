@@ -77,19 +77,21 @@ export async function creerApercu(canvas) {
   const jouer = (nom, boucle = true) => { const c = clip(nom); if (!c) return; const a = mix.clipAction(c); a.reset().setLoop(boucle ? THREE.LoopRepeat : THREE.LoopOnce, boucle ? Infinity : 1); a.clampWhenFinished = true; if (action && action !== a) a.crossFadeFrom(action, .25); a.play(); action = a; };
   mix.addEventListener('finished', () => jouer('Idle_A')); jouer('Idle_A');
 
-  let gros = 0, vise = 0, angle = 0, elan = 0, doigt = null, visible = true, avant = 0, file = [];
+  let moi = null, gros = 0, vise = 0, angle = 0, elan = 0, doigt = null, visible = true, avant = 0, file = [];
   canvas.addEventListener('pointerdown', e => { doigt = e.clientX; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', e => { if (doigt === null) return; elan = (e.clientX - doigt) * .012; angle += elan; doigt = e.clientX; });
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { doigt = null; });
 
-  function vignette({ c, cfg, cadre }) {                 // dessinee dans un coin de l'image, copiee, puis recouverte par la vraie image
+  function vignette({ c, cfg, cadre, peau }) {                 // dessinee dans un coin de l'image, copiee, puis recouverte par la vraie image
     const r = c.getBoundingClientRect(), pr = rendu.getPixelRatio(); if (!r.width || !c.isConnected) return;
+    if (peau) { peindre(g, T, { ...cfg.colors, skin: peau }); tex.needsUpdate = true; }      // un autre joueur : ses couleurs, le temps de sa photo
     const l = Math.min(r.width, canvas.clientWidth), h = Math.min(r.height, canvas.clientHeight), k = CADRES[cadre], v = visibles(cfg);
     if (cadre === 'corps') { v.delete('Head'); v.delete('Hair_' + cfg.hair); v.delete('Acc_glasses_' + cfg.glasses); }
     modele.montrer(v); modele.visage(exp.expressions[cfg.expression] || {}); socle.rotation.y = k.ry;
     camV.aspect = l / h; camV.position.set(0, k.y, k.h / 2 / Math.tan(13 * Math.PI / 180) * Math.max(1, .92 * h / l) + .5); camV.lookAt(0, k.y, 0); camV.updateProjectionMatrix();
     rendu.setViewport(0, 0, l, h); rendu.setScissor(0, 0, l, h); rendu.setScissorTest(true); rendu.clear(); rendu.render(studio, camV); rendu.setScissorTest(false);
     const L = Math.floor(l * pr), H = Math.floor(h * pr); c.width = L; c.height = H; c.getContext('2d').drawImage(canvas, 0, canvas.height - H, L, H, 0, 0, L, H);
+    if (peau && moi) { peindre(g, T, moi); tex.needsUpdate = true; }
   }
   function image(t) {
     requestAnimationFrame(image); if (!visible || document.hidden) { avant = t; return; }
@@ -108,7 +110,7 @@ export async function creerApercu(canvas) {
   }
   requestAnimationFrame(image);
   return {
-    appliquer(cfg, peau) { perso.montrer(visibles(cfg)); peindre(g, T, { ...cfg.colors, skin: peau }); tex.needsUpdate = true; cible = exp.expressions[cfg.expression] || {}; },
+    appliquer(cfg, peau) { perso.montrer(visibles(cfg)); moi = { ...cfg.colors, skin: peau }; peindre(g, T, moi); tex.needsUpdate = true; cible = exp.expressions[cfg.expression] || {}; },
     vignettes(liste) { file = liste; }, zoom(v) { vise = v ? 1 : 0; }, jouer, montrer(v) { visible = v; }
   };
 }

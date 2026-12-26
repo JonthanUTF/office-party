@@ -3,7 +3,7 @@
   "appName": "Office Party",
   "webDir": "www",
   "zoomEnabled": false,
-  "backgroundColor": "#5d202cff",
+  "backgroundColor": "#cf8848ff",
   "loggingBehavior": "debug",
   "ios": { "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false },
   "plugins": { "SystemBars": { "hidden": true, "style": "DARK" } },
