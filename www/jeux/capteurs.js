@@ -23,7 +23,10 @@ export const volant = sens => borne(mouvement.up[1] * sens / Math.sin(40 * rad))
 export const plateau = () => { const u = mouvement.up, k = Math.sin(28 * rad); return [borne((-u[0] - zero[0]) / k), borne((-u[1] - zero[1]) / k)]; };
 export const zeroPlateau = () => { zero = [-mouvement.up[0], -mouvement.up[1]]; };
 /** Pointeur : [x, y] sur la tele, -1 a 1 ; le centre est la direction visee a l'appel de centrer() */
-export const centrer = () => { const a = mouvement.avant; base = [Math.atan2(a[0], a[1]), Math.asin(borne(a[2]))]; };
+export const centrer = () => { tele = azimut(); const a = mouvement.avant; base = [Math.atan2(a[0], a[1]), Math.asin(borne(a[2]))]; };
+/** Azimut vise : celui de la camera arriere si le telephone est tenu debout, sinon celui de son bord haut (tenu a plat) */
+export const azimut = () => { const m = mouvement.mat, a = mouvement.avant; return m && Math.hypot(m[0][2], m[1][2]) > .5 ? Math.atan2(-m[0][2], -m[1][2]) : Math.atan2(a[0], a[1]); };
+let tele = null; export const cap0 = () => tele;                                       // azimut de la tele, apres centrer()
 export function pointeur() { if (!base) return [0, 0]; const a = mouvement.avant; let d = Math.atan2(a[0], a[1]) - base[0]; d = Math.atan2(Math.sin(d), Math.cos(d)); return [borne(Math.tan(borne(d, -1.2, 1.2)) / Math.tan(24 * rad), -1.15, 1.15), borne(-Math.tan(Math.asin(borne(a[2])) - base[1]) / Math.tan(14.5 * rad), -1.15, 1.15)]; }
 
 // ---------------------------------------------------------------- camera

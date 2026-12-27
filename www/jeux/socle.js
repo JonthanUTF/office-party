@@ -24,6 +24,9 @@ const ETAPES = {
   crier: { titre: 'Crie le plus fort possible', bouton: 'Je crie !', pendant: 'Crie, crie, crie !', faire: async () => sans.micro || cap.mesurerFort(), rate: 'On n\'a presque rien entendu. Approche le téléphone et recommence.', passer: 'micro' }
 };
 function lister() { const m = J.manette || {}, b = J.besoins || [], l = []; const g = b.includes('gyroscope') || ['VOLANT', 'POINTEUR', 'MOUVEMENT'].includes(m.type); if (g) l.push('gyroscope'); if (b.includes('camera') || m.type === 'CAMERA') l.push('camera'); if (b.includes('micro') || m.type === 'MICRO') l.push('micro', 'silence', m.mode === 'souffle' ? 'souffler' : 'crier'); if (m.type === 'POINTEUR') l.push('viser'); if (m.type === 'MOUVEMENT' && (m.mode || 'plateau') === 'plateau') l.push('plat'); if (m.etapes) l.push(...m.etapes); return l; }
+let voix = null; const reveil = () => { try { voix = voix || new (window.AudioContext || window.webkitAudioContext)(); if (voix.state === 'suspended') voix.resume(); } catch { } }; addEventListener('pointerdown', reveil, { passive: true });
+/** Petit bip du telephone (l'iPhone exige un premier appui) */
+const jouer = (hz, ms = 60) => { if (!voix || voix.state !== 'running') return; const t = voix.currentTime, o = voix.createOscillator(), g = voix.createGain(); o.frequency.value = hz; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + ms / 1000); o.connect(g).connect(voix.destination); o.start(t); o.stop(t + ms / 1000); };
 let enCours = '', rate = '';                                                // gardes hors de l'affichage : le PC peut le refaire a tout moment
 const reste = () => etapes.filter(e => !faites.has(e) && !(sans.micro && ['silence', 'souffler', 'crier'].includes(e)));
 function pied() {
@@ -46,7 +49,7 @@ function pied() {
 const pion = q => el('span', { className: 'pion' }, el('img', { src: `/jeux/ui/pion_${q.symbole}.svg`, alt: '' }), q.nom ? el('b', {}, q.nom) : null);
 function monter(force) {
   const c = J.code + '|' + JSON.stringify(J.manette) + '|' + J.camp; if (c === cle && !force) return; cle = c; if (manette && manette.fermer) manette.fermer(); manette = null; const Z = S.querySelector('.mj-zone'); Z.replaceChildren(); if (J.spectateur) return parier(Z);
-  const m = J.manette || {}, ctx = { zone: Z, options: m, jeu: J, envoyer: o => { if (!(dernier.arret && ('c' in o || 'g' in o || 'd' in o || o.v === 1))) dire({ t: 'e', ...o }); }, heure, local, sens, sans, el, boutons, regulier, cap, modeles: MODELES, toc: () => { if (navigator.vibrate && !dernier.arret) navigator.vibrate(12); }, get etape() { return J.essai ? 'jeu' : J.etape; }, get entrainement() { return J.etape === 'presentation' && !J.essai; } };
+  const m = J.manette || {}, ctx = { zone: Z, options: m, jeu: J, envoyer: o => { if (!(dernier.arret && ('c' in o || 'g' in o || 'd' in o || o.v === 1))) dire({ t: 'e', ...o }); }, heure, local, sens, sans, el, boutons, regulier, cap, modeles: MODELES, jouer, toc: () => { if (navigator.vibrate && !dernier.arret) navigator.vibrate(12); }, get etape() { return J.essai ? 'jeu' : J.etape; }, get entrainement() { return J.etape === 'presentation' && !J.essai; } };
   const pret = x => { if (cle !== c) return x.fermer && x.fermer(); manette = x; if (x.vue) x.vue(dernier); };
   if (m.ecran) import(`/jeux/${m.ecran}.js`).then(x => { if (cle === c) pret(x.creer(ctx)); }).catch(e => { console.error('ecran', m.ecran, e); }); else pret((MODELES[m.type] || MODELES.BOUTONS)(ctx));
 }

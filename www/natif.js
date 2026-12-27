@@ -30474,7 +30474,7 @@ var Prise = class {
     this.readyState = 0;
     this.id = ++numero;
     prises.set(this.id, this);
-    Pont.connecter({ id: this.id, url: `wss://${pc.hote}/ws${"?app=18e3ad59db96"}`, empreinte: pc.empreinte }).catch((e) => fermee(this, String(e)));
+    Pont.connecter({ id: this.id, url: `wss://${pc.hote}/ws${"?app=d8a3803ac841"}`, empreinte: pc.empreinte }).catch((e) => fermee(this, String(e)));
   }
   send(d) {
     if (this.readyState === 1) Pont.envoyer({ d });

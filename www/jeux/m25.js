@@ -1,0 +1,10 @@
+// M25 Dessin mystere, M20 Photo et vote : une feuille (ou la camera : options.dessus = 'CAMERA') puis une liste de reponses, selon la vue. vue.mode : 'dessin', 'choix' ou 'attente'. Le reste de la vue va aux manettes communes DESSIN et CHOIX.
+export function creer(ctx) {
+  const blocs = {}, m = {};
+  for (const [k, T] of [['dessin', ctx.options.dessus || 'DESSIN'], ['choix', 'CHOIX']]) { const z = ctx.el('div'); z.style.cssText = 'position:absolute;inset:0'; ctx.zone.append(z); blocs[k] = z; m[k] = ctx.modeles[T](Object.create(ctx, { zone: { value: z } })); }
+  const mot = ctx.el('p', { className: 'question' }); mot.style.cssText = 'position:absolute;inset:0;margin:0;display:grid;place-items:center;text-align:center;padding:24px;color:#fff;font-size:26px;text-shadow:var(--trait2)'; ctx.zone.append(mot);
+  const montrer = x => { for (const k in blocs) blocs[k].style.visibility = k === x ? 'visible' : 'hidden'; mot.hidden = x !== 'attente'; if (mot.hidden) mot.style.display = 'none'; else mot.style.display = 'grid'; }; montrer(ctx.options.depart || 'dessin');
+  const mini = ctx.el('canvas', { width: 480, height: 480, className: 'papier', hidden: true }); mini.style.cssText = 'display:block;margin:0 auto 12px;width:min(46vw,34vh);aspect-ratio:1;flex:none'; blocs.choix.firstChild.prepend(mini);
+  const peindre = l => { mini.hidden = !l; mini.style.display = l ? 'block' : 'none'; if (!l) return; const g = mini.getContext('2d'); g.clearRect(0, 0, 480, 480); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#2b2140'; g.lineWidth = 12; for (const t of l) { g.beginPath(); for (let i = 0; i + 1 < t.length; i += 2) i ? g.lineTo(t[i] * .48, t[i + 1] * .48) : g.moveTo(t[i] * .48, t[i + 1] * .48); if (t.length === 2) g.lineTo(t[0] * .48 + .1, t[1] * .48); g.stroke(); } }; peindre(null);
+  return { vue(v) { if ('mini' in v) peindre(v.mini); if ('mode' in v) montrer(v.mode); if ('attente' in v) mot.textContent = v.attente || ''; if (m.dessin.vue) m.dessin.vue(v); if (m.choix.vue) m.choix.vue(v); }, fermer() { for (const k in m) if (m[k].fermer) m[k].fermer(); } };
+}
