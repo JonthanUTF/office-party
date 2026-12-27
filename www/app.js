@@ -55,7 +55,7 @@ function recevoir(m) {
     $('numero').textContent = `${T.candidat} ${m.place + 1}`; $('nom').maxLength = cat.nom_max; $('nom').value = cfg.nom;
     if (!meme) { onglets(); chargerApercu(); } panneau(); montrer();
   }
-  if (m.t === 'etat') { const avant = etat; etat = m; if (cat) couleurDuPC(avant); if (cat) { etape(avant); minijeu(m); passer(m); legende(m); } }
+  if (m.t === 'etat') { const avant = etat; etat = m; if (cat) couleurDuPC(avant); if (cat && cfg && (avant && avant.mode) !== m.mode) montrer(); if (cat) { etape(avant); minijeu(m); passer(m); legende(m); } }
   if (m.t === 'vue' && mj) mj.vue(m.v);
   if (m.t === 'h' && mj) mj.horloge(m);
 }
@@ -95,8 +95,8 @@ function lancerDes(t) {
   const cle = JSON.stringify({ ...t, rappel: 0 }); if (cle === dernierTour) return; dernierTour = cle; geste = null;
   S.className = ''; $('pile').onclick = null; if (['evenement', 'choix', 'vote', 'action'].includes(t.quoi)) return evenement(t);
   const D = T.des, a = t.moi && t.quoi === 'lancer', r = t.quoi === 'resultat', bonus = (t.des || [])[1];
-  S.className = t.quoi + (t.moi ? ' moi' : ''); $('des_titre').textContent = r ? (t.double ? D.double : t.moi ? t.nom : D.autre.replace('%s', t.nom)) : !t.moi ? D.autre.replace('%s', t.nom) : a ? D.moi : D.roule;
-  $('des_txt').textContent = r ? (t.double && t.moi ? D.encore : '') : a ? D[bonus === 'recul' ? 'recul' : t.des[0] === 'vide' ? (D['vide_' + t.genre] ? 'vide_' + t.genre : 'vide') : bonus || 'normal'] : D.regarde; $('des_aide').textContent = a ? D.aide : r ? (t.valeurs.length > 1 ? t.valeurs.join(' + ') + ' = ' : '') + t.total : ''; $('fleches').hidden = !a;
+  S.className = t.quoi + (t.moi ? ' moi' : ''); $('des_titre').textContent = r ? (t.double ? D.double : t.refus ? D.refus : t.moi ? t.nom : D.autre.replace('%s', t.nom)) : !t.moi ? D.autre.replace('%s', t.nom) : a ? D.moi : D.roule;
+  $('des_txt').textContent = r ? (!t.moi ? '' : t.double ? D.encore : t.refus ? D.refus_txt : t.perdu ? D.plafond : '') : a ? D[bonus === 'recul' ? 'recul' : t.des[0] === 'vide' ? (D['vide_' + t.genre] ? 'vide_' + t.genre : 'vide') : bonus || 'normal'] : D.regarde; $('des_aide').textContent = a ? D.aide : r ? (t.valeurs.length > 1 || t.perdu ? t.valeurs.join(' + ') + (t.perdu ? ' - ' + t.perdu : '') + ' = ' : '') + t.total : ''; $('fleches').hidden = !a;
   const P = $('pile'); P.style.cssText = ''; P.className = ''; P.replaceChildren(...(t.moi || r ? t.des || [] : []).map((x, i) => de(x, r ? t.valeurs[i] : 1 + Math.floor(Math.random() * MAXI[x]))).reverse());
   if (a) { P.className = 'arrive'; if (navigator.vibrate) navigator.vibrate([60, 60, 60]); } else if (t.moi && t.quoi === 'roule') P.className = 'parti';
 }
@@ -166,7 +166,7 @@ let images = [];                                          // vignettes de l'ongl
 function montrer() {
   const d = niveau(cfg.genre, peau()), n = ['Facile', 'Difficile', 'Très difficile'].indexOf(d.titre);                       // affichage immediat ; le PC recalcule de son cote
   $('niv_titre').textContent = d.titre; [...$('niv_points').children].forEach((p, i) => p.classList.toggle('on', i <= n));
-  if ($('effets')) { $('effets').textContent = d.effets.join('\n'); [$('bouts').children[0].textContent, $('bouts').children[1].textContent] = [cat.peaux[0], cat.peaux.at(-1)].map(p => niveau(cfg.genre, p).titre); }
+  if ($('effets')) { $('effets').textContent = (etat && etat.mode === 'travail' && d.effets_travail || d.effets).join(' · '); [$('bouts').children[0].textContent, $('bouts').children[1].textContent] = [cat.peaux[0], cat.peaux.at(-1)].map(p => niveau(cfg.genre, p).titre); }
   const nom = cfg.nom.trim(); $('pret').textContent = nom ? T.pret : T.nom_manque; $('pret').classList.toggle('vide', !nom);
   if (apercu) { apercu.appliquer(cfg, peau().hex); apercu.vignettes(images.map(([c, v, cadre]) => { const q = cat.teintes[cfg.teinte], autre = q && v.outfit && estVeste(v.outfit) !== estVeste(cfg.outfit); return { c, cfg: { ...cfg, ...v, ...(autre ? { colors: couleursDe(q, v.outfit) } : {}) }, cadre, peau: autre ? peau().hex : undefined }; })); }
 }
