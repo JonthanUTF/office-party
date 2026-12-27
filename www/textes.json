@@ -127,7 +127,7 @@
       ],
       "foule": [
         "Mouvement de foule",
-        "Les candidats déboulent à tous les étages : les cases paires reculent de 3."
+        "Les candidats déboulent à tous les étages : les cases paires deviennent rouges et reculent de 3."
       ],
       "chien": [
         "Engueulade",
@@ -143,7 +143,7 @@
       ],
       "epreuve": [
         "Épreuve des RH",
-        "Il faut 4, 5 ou 6 pour passer la porte. Sinon, direction les tréfonds."
+        "Pile ou face. Pile, tu passes la porte. Face, direction les tréfonds."
       ],
       "porte": [
         "Porte",
@@ -238,6 +238,10 @@
       "argent": "Avec un dé d'argent : de 1 à 4",
       "bronze": "Avec un dé de bronze : 1 ou 2",
       "normal": "Prends ton dé",
+      "ordre": "Le plus grand chiffre commence",
+      "piece": "Pile, tu passes. Face, tu tombes.",
+      "pile": "Pile !",
+      "face": "Face !",
       "vide": "Avec qui vas-tu échanger ta place ?",
       "recul": "Qui va déménager, et de combien ?",
       "choisis_recul": "Qui fais-tu déménager ?",

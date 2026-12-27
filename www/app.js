@@ -76,8 +76,8 @@ function minijeu(m) {
   chargeMj = chargeMj || import('/jeux/socle.js').then(x => { mj = x; if (voulu) mj.maj(voulu, $('jeu'), envoyer); }).catch(e => { console.error(e); chargeMj = null; });
 }
 // ---------------------------------------------------------------- lancer de des : le telephone envoie un geste (ecart, force), jamais un chiffre
-const MAXI = { normal: 6, or: 6, argent: 4, bronze: 2 };
-function de(type, n) { if (type === 'vide' || type === 'recul') return el('div', { className: 'de ' + type }, el('img', { src: `/jeux/ui/obj_de_${type}.webp`, alt: '' }), el('b', {}, type === 'vide' ? '?' : '-?')); const d = el('div', { className: 'de ' + type }, el('img', { src: `/jeux/ui/obj_de_${type}_${n}.webp`, alt: String(n) })); d.dataset.n = n; return d; }
+const MAXI = { piece: 1, normal: 6, or: 6, argent: 4, bronze: 2 };
+function de(type, n) { if (type === 'piece') return el('div', { className: 'de piece' }, el('img', { src: `/jeux/ui/obj_piece_${n ? 'pile' : 'face'}.webp`, alt: n ? T.des.pile : T.des.face })); if (type === 'vide' || type === 'recul') return el('div', { className: 'de ' + type }, el('img', { src: `/jeux/ui/obj_de_${type}.webp`, alt: '' }), el('b', {}, type === 'vide' ? '?' : '-?')); const d = el('div', { className: 'de ' + type }, el('img', { src: `/jeux/ui/obj_de_${type}_${n}.webp`, alt: String(n) })); d.dataset.n = n; return d; }
 let geste = null, dernierTour = '';
 /** Fin de partie : le contrat pour l'embauche ; pour les autres, d'abord la nouvelle, puis le mail de refus. Reste affiche jusqu'au retour en salle d'attente */
 let derniereFin = '';
@@ -96,7 +96,7 @@ function lancerDes(t) {
   S.className = ''; $('pile').onclick = null; if (['evenement', 'choix', 'vote', 'action'].includes(t.quoi)) return evenement(t);
   const D = T.des, a = t.moi && t.quoi === 'lancer', r = t.quoi === 'resultat', bonus = (t.des || [])[1];
   S.className = t.quoi + (t.moi ? ' moi' : ''); $('des_titre').textContent = r ? (t.double ? D.double : t.refus ? D.refus : t.moi ? t.nom : D.autre.replace('%s', t.nom)) : !t.moi ? D.autre.replace('%s', t.nom) : a ? D.moi : D.roule;
-  $('des_txt').textContent = r ? (!t.moi ? '' : t.double ? D.encore : t.refus ? D.refus_txt : t.perdu ? D.plafond : '') : a ? D[bonus === 'recul' ? 'recul' : t.des[0] === 'vide' ? (D['vide_' + t.genre] ? 'vide_' + t.genre : 'vide') : bonus || 'normal'] : D.regarde; $('des_aide').textContent = a ? D.aide : r ? (t.valeurs.length > 1 || t.perdu ? t.valeurs.join(' + ') + (t.perdu ? ' - ' + t.perdu : '') + ' = ' : '') + t.total : ''; $('fleches').hidden = !a;
+  $('des_txt').textContent = r ? (!t.moi ? '' : t.double ? D.encore : t.refus ? D.refus_txt : t.perdu ? D.plafond : '') : a ? D[bonus === 'recul' ? 'recul' : t.des[0] === 'vide' ? (D['vide_' + t.genre] ? 'vide_' + t.genre : 'vide') : t.genre === 'ordre' ? 'ordre' : t.des[0] === 'piece' ? 'piece' : bonus || 'normal'] : D.regarde; $('des_aide').textContent = a ? D.aide : r && t.des[0] === 'piece' ? (t.total ? D.pile : D.face) : r ? (t.valeurs.length > 1 || t.perdu ? t.valeurs.join(' + ') + (t.perdu ? ' - ' + t.perdu : '') + ' = ' : '') + t.total : ''; $('fleches').hidden = !a;
   const P = $('pile'); P.style.cssText = ''; P.className = ''; P.replaceChildren(...(t.moi || r ? t.des || [] : []).map((x, i) => de(x, r ? t.valeurs[i] : 1 + Math.floor(Math.random() * MAXI[x]))).reverse());
   if (a) { P.className = 'arrive'; if (navigator.vibrate) navigator.vibrate([60, 60, 60]); } else if (t.moi && t.quoi === 'roule') P.className = 'parti';
 }
