@@ -1,4 +1,5 @@
 // Telephone : envoie des entrees, affiche ce que dit le PC. Ne decide de rien (docs/PROTOCOLE.md).
+let moi = -1;      // ma place
 const $ = id => document.getElementById(id), T = (await fetch('/textes.json').then(r => r.json())).telephone;
 const lire = k => { try { return JSON.parse(localStorage.getItem('upg_' + k)); } catch { return null; } }, garder = (k, v) => { try { localStorage.setItem('upg_' + k, JSON.stringify(v)); } catch { } };
 let ws = null, cat = null, cfg = null, etat = null, onglet = 'profil', apercu = null, vu = 0, essai = 0, stop = false, attenteEnvoi = 0, minuterie = 0, sonde = 0;
@@ -49,7 +50,7 @@ function recevoir(m) {
     stop = true; if (m.raison === 'exclu') garder('jeton', '');
     return message(T.refus[m.raison] || m.raison, T[m.raison], m.raison === 'ailleurs' ? T.reprendre_ici : T.reessayer, () => { message(T.connexion); connecter(); });
   }
-  if (m.t === 'salut') {
+  if (m.t === 'salut') { moi = m.place;
     cat = m.catalogue; const meme = cfg && etat; cfg = m.config; garder('jeton', m.jeton); garder('config', cfg);
     peindrePage(m.couleur);
     $('numero').textContent = `${T.candidat} ${m.place + 1}`; $('nom').maxLength = cat.nom_max; $('nom').value = cfg.nom;
@@ -60,10 +61,22 @@ function recevoir(m) {
   if (m.t === 'h' && mj) mj.horloge(m);
 }
 // ---------------------------------------------------------------- legende des cases, a tout moment du plateau (couleurs et dessins : case_plateau.gd)
-const CASES = {'promotion': ['#2f9e5b', '+%d'], 'retrogradation': ['#e23a4a', '-%d'], 'raccourci': ['#2c86d8', 'raccourci'], 'denonciation': ['#d8362f', 'denonciation'], 'convocation': ['#4257c9', 'convocation'], 'banane': ['#d99a12', 'banane'], 'vote': ['#2b2440', 'vote'], 'duel': ['#e0559a', 'duel'], 'mutation': ['#7d52c4', 'mutation'], 'foule': ['#f0823a', 'foule'], 'chien': ['#b9792a', 'chien'], 'restructuration': ['#26a3a0', 'restructuration'], 'plan_social': ['#3b3550', 'plan_social'], 'porte': ['#8c1f38', 'porte'], 'epreuve': ['#b3121f', 'epreuve'], 'sortie': ['#f6c448', 'sortie'], 'pousse': ['#e8792e', '+%d']};
-function legende(m) { $('cases_btn').hidden = !(m.phase === 'partie' && m.mode !== 'travail' && !m.pause && !m.jeu && !(m.tour && m.tour.quoi === 'fin') && !(m.tour && m.tour.moi && m.tour.quoi !== 'evenement') && !(m.tour && m.tour.quoi === 'vote')); if ($('cases_btn').hidden) $('cases').hidden = true; }
+const CASES = {'promotion': ['#2f9e5b', '+%d'], 'retrogradation': ['#e23a4a', '-%d'], 'raccourci': ['#2c86d8', 'raccourci'], 'denonciation': ['#d8362f', 'denonciation'], 'convocation': ['#4257c9', 'convocation'], 'banane': ['#d99a12', 'banane'], 'vote': ['#2b2440', 'vote'], 'duel': ['#e0559a', 'duel'], 'mutation': ['#7d52c4', 'mutation'], 'foule': ['#f0823a', 'foule'], 'chien': ['#b9792a', 'chien'], 'restructuration': ['#26a3a0', 'restructuration'], 'plan_social': ['#3b3550', 'plan_social'], 'porte': ['#8c1f38', 'porte'], 'epreuve': ['#b3121f', 'epreuve'], 'sortie': ['#f6c448', 'sortie'], 'pousse': ['#e8792e', '+%d'], 'saisie': ['#f0823a', 'saisie'], 'colonnes': ['#7d52c4', 'mutation'], 'sens': ['#26a3a0', 'sens'], 'reunion': ['#2c86d8', 'reunion'], 'zero': ['#3b3550', 'zero'], 'fisc': ['#8c1f38', 'fisc']};
+let legendeDe = '';
+function legende(m) { if (legendeDe !== m.mode) { legendeDe = m.mode; listerCases(m.mode === 'chiffres' ? T.cases_chiffres : T.cases); } $('cases_btn').hidden = !(m.phase === 'partie' && m.mode !== 'travail' && !m.pause && !m.jeu && !(m.tour && m.tour.quoi === 'fin') && !(m.tour && m.tour.moi && m.tour.quoi !== 'evenement') && !(m.tour && m.tour.quoi === 'vote')); if ($('cases_btn').hidden) $('cases').hidden = true; mesChiffres(m); }
+/** « La course aux chiffres » : l'onglet « Mes chiffres » ; les dix chiffres, a qui ils sont, et qui mene */
+let dernierReleve = '';
+function mesChiffres(m) {
+  const r = m.releve, B = $('chiffres_btn'); B.hidden = !r || $('cases_btn').hidden; if (B.hidden) $('chiffres').hidden = true; if (!r) return;
+  const cle = JSON.stringify([r, moi]); if (cle === dernierReleve) return; dernierReleve = cle; const C = T.mes_chiffres, combien = {}; for (const p of r.a) if (p >= 0) combien[p] = (combien[p] || 0) + 1;
+  const n = combien[moi] || 0, max = Math.max(0, ...Object.values(combien)), tete = Object.keys(combien).filter(p => combien[p] === max && +p !== moi), nom = p => r.noms[p][0];
+  const suite = !max ? C.aucun : n === max ? (!tete.length ? C.seul : tete.length === 1 ? C.egal.replace('%s', nom(tete[0])).replace('%d', max) : C.egaux.replace('%d', tete.length + 1)) : tete.length === 1 ? C.mene.replace('%s', nom(tete[0])).replace('%d', max) : C.menent.replace('%s', tete.length === 2 ? tete.map(nom).join(C.et) : C.joueurs.replace('%d', tete.length)).replace('%d', max);
+  $('chiffres').querySelector('h1').textContent = C.titre; $('chiffres').querySelector('p').textContent = max ? (n ? C.tu.replace('%d', n) : C.zero) + ' ' + suite : suite;
+  $('grille').replaceChildren(...r.a.map((p, k) => { const d = el('div', { className: p === moi ? 'moi' : p >= 0 ? 'eux' : r.jeu.includes(k) ? 'ici' : 'vide' }, el('img', { src: `/jeux/ui/${p === moi && k === r.h ? 'horreur' : 'chiffre'}_${k}.webp`, alt: String(k) }), el('b', {}, p === moi ? C.toi : p >= 0 ? nom(p) : r.jeu.includes(k) ? C.jeu : C.personne)); if (p >= 0 && p !== moi) d.style.setProperty('--j', r.noms[p][1]); return d; }));
+}
+$('chiffres_btn').textContent = T.mes_chiffres.titre; $('chiffres_btn').onclick = () => { $('chiffres').hidden = false; }; $('chiffres_ko').textContent = T.fermer; $('chiffres_ko').onclick = () => { $('chiffres').hidden = true; };
 $('cases_btn').textContent = T.legende; $('cases_btn').onclick = () => { $('cases').hidden = false; }; $('cases_ko').textContent = T.fermer; $('cases_ko').onclick = () => { $('cases').hidden = true; };
-$('cases_liste').append(...Object.entries(T.cases).map(([k, [a, b]]) => { const [c, p] = CASES[k], r = el('span', { className: 'rond' }, p.includes('%d') ? p.replace('%d', k === 'pousse' ? 4 : 3) : el('img', { src: `/jeux/ui/case_${p}.png`, alt: '' })); r.style.background = c; return el('li', {}, r, el('div', {}, el('b', {}, a), el('p', {}, b))); }));
+function listerCases(l) { $('cases_liste').replaceChildren(...Object.entries(l).map(([k, [a, b]]) => { const [c, p] = CASES[k], r = el('span', { className: 'rond' }, p.includes('%d') ? p.replace('%d', k === 'pousse' ? 4 : 3) : el('img', { src: `/jeux/ui/case_${p}.png`, alt: '' })); r.style.background = c; return el('li', {}, r, el('div', {}, el('b', {}, a), el('p', {}, b))); })); }
 // ---------------------------------------------------------------- vote pour passer une scene (a la majorite)
 function passer(m) { const b = $('passer'), v = m.phase === 'partie' && !m.pause ? m.passer : null; b.hidden = !v; if (!v) return; b.disabled = v.moi; b.textContent = `${v.moi ? T.passe : T.passer}  ${v.v} / ${v.sur}`; }
 $('passer').onclick = () => { $('passer').disabled = true; envoyer({ t: 'passer' }); };
@@ -117,8 +130,9 @@ function demande(t) {
 /** Case speciale : ce qui arrive a CE joueur ; ou, a lui seul, la liste des joueurs avec qui echanger */
 function evenement(t) {
   if (t.quoi === 'action') return demande(t); const vote = t.quoi === 'vote' && !!t.parmi.length; if (vote) t = { ...t, moi: true }; const c = t.quoi === 'choix' || vote, D = T.des, P = $('pile'); $('des').className = t.quoi + ' ' + (t.genre || 'mutation') + (t.moi ? ' moi' : ''); $('fleches').hidden = true; $('des_aide').textContent = '';
-  $('des_titre').textContent = c ? (t.moi ? (vote ? D.vote : D.choisis) : D.choisit.replace('%s', t.nom)) : t.titre; $('des_txt').textContent = c ? (t.moi ? D[{ restructuration: 'choisis_recul', duel: 'choisis_duel', convocation: 'choisis_convocation', banane: 'choisis_banane', vote: 'choisis_vote', denonciation: 'choisis_denonciation', vote_egal: 'choisis_vote_egal' }[t.genre] || 'choisis_txt'] : D.regarde) : t.texte || D.regarde; P.style.cssText = ''; P.className = 'parmi' + (c && t.parmi.length > 5 ? ' serre' : '');
+  $('des_titre').textContent = c ? (t.moi ? (vote ? D.vote : D.choisis) : D.choisit.replace('%s', t.nom)) : t.titre; $('des_txt').textContent = c ? (t.moi ? D[{ restructuration: 'choisis_recul', duel: 'choisis_duel', convocation: 'choisis_convocation', banane: 'choisis_banane', boucle: 'choisis_boucle', fisc: 'choisis_fisc', vote: 'choisis_vote', denonciation: 'choisis_denonciation', vote_egal: 'choisis_vote_egal' }[t.genre] || 'choisis_txt'] : D.regarde) : t.texte || D.regarde; P.style.cssText = ''; P.className = 'parmi' + (c && t.parmi.length > 5 ? ' serre' : '');
   P.replaceChildren(...(c && t.moi ? t.parmi : []).map(x => { const b = el('button', { type: 'button', className: 'valide' }, el('i'), el('b', {}, x.nom), el('span', {}, x.detail || (t.parmi.some(y => y.etage !== x.etage) ? D.etage.replace('%s', x.etage) + ', ' + D.case.toLowerCase() : D.case).replace('%s', x.case))); b.style.setProperty('--qui', x.couleur); b.onclick = () => { for (const y of P.children) y.disabled = true; b.className = 'pris'; envoyer({ t: 'choisir', place: x.place }); }; return b; }));
+  if (t.chiffre >= 0) { $('des').classList.add('arrive'); P.className = 'attrape' + (t.moi || t.genre === 'fisc' ? '' : ' autre') + (t.perdu ? ' perdu' : ''); P.replaceChildren(el('img', { src: `/jeux/ui/chiffre_${t.chiffre}.webp`, alt: String(t.chiffre) })); }
   if ((t.texte || (c && t.moi)) && navigator.vibrate) navigator.vibrate([80, 60, 80]);
 }
 $('des').onpointerdown = e => { if (!$('des').matches('.lancer.moi') || geste) return; e.preventDefault(); $('des').setPointerCapture(e.pointerId); $('pile').className = 'tenu'; geste = { id: e.pointerId, x: e.clientX, y: e.clientY, pts: [[e.timeStamp, e.clientX, e.clientY]] }; };

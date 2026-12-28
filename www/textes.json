@@ -87,7 +87,20 @@
       "bas": "Ce message est automatique. Vos sentiments aussi."
     },
     "legende": "Les cases",
+    "mes_chiffres": {
+      "titre": "Mes chiffres", "toi": "À toi", "jeu": "En jeu", "personne": "?",
+      "aucun": "Personne n'en a encore.", "tu": "Tu en as %d.", "zero": "Tu n'en as pas.", "seul": "Tu mènes !",
+      "egal": "%s en a %d aussi.", "egaux": "Vous êtes %d à égalité.", "mene": "%s mène avec %d.", "menent": "%s mènent avec %d.", "et": " et ", "joueurs": "%d joueurs"
+    },
     "fermer": "Fermer",
+    "cases_chiffres": {
+      "saisie": ["Erreur de saisie", "Le chiffre à attraper change de place."],
+      "colonnes": ["Colonnes inversées", "Tu échanges ta place avec quelqu'un, au hasard."],
+      "sens": ["Sens inverse", "Tout le monde tourne dans l'autre sens."],
+      "reunion": ["Réunion surprise", "Tout le monde au croisement."],
+      "zero": ["Division par zéro", "Noir total : chacun réapparaît n'importe où."],
+      "fisc": ["Contrôle fiscal", "Tu voles un chiffre à la personne de ton choix."]
+    },
     "cases": {
       "promotion": [
         "Promotion",
@@ -250,6 +263,8 @@
       "vote": "Vote !",
       "choisis_vote": "Qui faut-il licencier ?",
       "choisis_convocation": "Qui tires-tu jusqu'à ta case ?",
+      "choisis_boucle": "Quelle boucle prends-tu ?",
+      "choisis_fisc": "À qui voles-tu un chiffre ?",
       "choisis_banane": "Où poses-tu ta peau de banane ?",
       "choisis_duel": "Qui veux-tu affronter ?",
       "choisis_txt": "Avec qui échanges-tu ta place ?",
