@@ -9,7 +9,6 @@ const caler = () => { for (let i = 0; i < 6; i++) setTimeout(() => dire({ t: 'h'
 // ---------------------------------------------------------------- ecran couche : si le telephone bloque la rotation, c'est la page qui tourne
 const tourne = () => J && paysage() && innerHeight > innerWidth, paysage = () => (J.manette || {}).orientation === 'paysage';
 function local(e, z) { const r = z.getBoundingClientRect(); return tourne() ? { x: e.clientY - r.top, y: r.right - e.clientX } : { x: e.clientX - r.left, y: e.clientY - r.top }; }
-const sens = () => { if (tourne()) return -1; const a = screen.orientation ? screen.orientation.angle : (window.orientation || 0) + 360; return a % 360 === 270 ? 1 : -1; };      // haut de l'ecran a gauche ou a droite du telephone
 addEventListener('resize', () => { if (S) S.classList.toggle('tourne', !!tourne()); });
 
 // ---------------------------------------------------------------- etapes avant « Pret »
@@ -30,7 +29,7 @@ const jouer = (hz, ms = 60) => { if (!voix || voix.state !== 'running') return; 
 let enCours = '', rate = '';                                                // gardes hors de l'affichage : le PC peut le refaire a tout moment
 const reste = () => etapes.filter(e => !faites.has(e) && !(sans.micro && ['silence', 'souffler', 'crier'].includes(e)));
 function pied() {
-  const P = S.querySelector('.mj-pied'), r = reste(); if (J.etape !== 'presentation' || J.spectateur) { P.replaceChildren(); return; }
+  const P = S.querySelector('.mj-pied'), r = reste(); if (J.spectateur || J.etape !== 'presentation' && !(r.length && !J.ia && ['compte', 'jeu'].includes(J.etape))) { P.replaceChildren(); return; }      // le jeu est parti sans attendre : camera et capteurs s'autorisent encore en route
   if (r.length) {
     const nom = r[0], e = ETAPES[nom], fait = enCours === nom, b = el('button', { type: 'button', className: 'gros', disabled: fait }, fait && e.pendant || e.bouton), t = el('p', { className: 'etape' }, el('b', {}, `${etapes.length - r.length + 1} / ${etapes.length}`), ' ' + (rate === nom && !fait && e.rate || e.titre));
     b.onclick = async () => { enCours = nom; rate = ''; pied(); const ok = await e.faire(); enCours = ''; if (ok) { const n = reste().length; faites.add(nom); if (reste().length < n) monter(true); } else rate = nom; pied(); };
@@ -49,7 +48,7 @@ function pied() {
 const pion = q => el('span', { className: 'pion' }, el('img', { src: `/jeux/ui/pion_${q.symbole}.svg`, alt: '' }), q.nom ? el('b', {}, q.nom) : null);
 function monter(force) {
   const c = J.code + '|' + JSON.stringify(J.manette) + '|' + J.camp; if (c === cle && !force) return; cle = c; if (manette && manette.fermer) manette.fermer(); manette = null; const Z = S.querySelector('.mj-zone'); Z.replaceChildren(); if (J.spectateur) return parier(Z);
-  const m = J.manette || {}, ctx = { zone: Z, options: m, jeu: J, envoyer: o => { if (!(dernier.arret && ('c' in o || 'g' in o || 'd' in o || o.v === 1))) dire({ t: 'e', ...o }); }, heure, local, sens, sans, el, boutons, regulier, cap, modeles: MODELES, jouer, toc: () => { if (navigator.vibrate && !dernier.arret) navigator.vibrate(12); }, get etape() { return J.essai ? 'jeu' : J.etape; }, get entrainement() { return J.etape === 'presentation' && !J.essai; } };
+  const m = J.manette || {}, ctx = { zone: Z, options: m, jeu: J, envoyer: o => { if (!(dernier.arret && ('c' in o || 'g' in o || 'd' in o || o.v === 1))) dire({ t: 'e', ...o }); }, heure, local, tourne: () => !!tourne(), sans, el, boutons, regulier, cap, modeles: MODELES, jouer, toc: () => { if (navigator.vibrate && !dernier.arret) navigator.vibrate(12); }, get etape() { return J.essai ? 'jeu' : J.etape; }, get entrainement() { return J.etape === 'presentation' && !J.essai; } };
   const pret = x => { if (cle !== c) return x.fermer && x.fermer(); manette = x; if (x.vue) x.vue(dernier); };
   if (m.ecran) import(`/jeux/${m.ecran}.js`).then(x => { if (cle === c) pret(x.creer(ctx)); }).catch(e => { console.error('ecran', m.ecran, e); }); else pret((MODELES[m.type] || MODELES.BOUTONS)(ctx));
 }
