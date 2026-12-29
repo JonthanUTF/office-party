@@ -68,11 +68,23 @@ function monter(racine, mat, exp, anims) {
 }
 const CADRES = { tete: { y: 1.84, h: 1.86, ry: -.38 }, visage: { y: 1.67, h: .86, ry: 0 }, corps: { y: .62, h: 1.5, ry: -.3 } };
 
+/** Le modele, charge une seule fois ; `vierge` n'a jamais bouge : les autres exemplaires en partent */
+let lu = null; const lire = () => lu ||= Promise.all([new GLTFLoader().loadAsync('/modele/player.glb'), fetch('/modele/expressions.json').then(r => r.json())]).then(([gltf, exp]) => ({ gltf, exp, vierge: clone(gltf.scene) })).catch(e => { lu = null; throw e; });
+const savoirTenues = tenues => { jambes = Object.fromEntries(tenues.map(t => [t.id, t.jambes || 'pants'])); };
+
+/** Un personnage pour la carte (carte.js) : { objet, avancer(dt), jeter() } */
+export async function figurine(cfg, peau, tenues) {
+  savoirTenues(tenues); const { gltf, exp, vierge } = await lire(), corps = clone(vierge), T = 256, toile = document.createElement('canvas'); toile.width = toile.height = T; peindre(toile.getContext('2d'), T, { ...cfg.colors, skin: peau });
+  const tex = new THREE.CanvasTexture(toile); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; const mat = new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide }), p = monter(corps, mat, exp, gltf.animations);
+  p.montrer(visibles(cfg)); p.visage(exp.expressions[cfg.expression] || {}); const mix = new THREE.AnimationMixer(corps), a = mix.clipAction(gltf.animations.find(x => x.name === 'Idle_A')); a.play(); mix.update(Math.random() * 2);
+  return { objet: corps, avancer(dt) { mix.update(dt); }, jeter() { mix.stopAllAction(); tex.dispose(); mat.dispose(); } };
+}
+
 export async function creerApercu(canvas, tenues = []) {
-  jambes = Object.fromEntries(tenues.map(t => [t.id, t.jambes || 'pants']));
+  savoirTenues(tenues);
   const rendu = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   rendu.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-  const [gltf, exp] = await Promise.all([new GLTFLoader().loadAsync('/modele/player.glb'), fetch('/modele/expressions.json').then(r => r.json())]);
+  const { gltf, exp } = await lire();
   const T = 512, toile = document.createElement('canvas'); toile.width = toile.height = T; const g = toile.getContext('2d');
   const tex = new THREE.CanvasTexture(toile); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: .5, metalness: 0, side: THREE.DoubleSide });

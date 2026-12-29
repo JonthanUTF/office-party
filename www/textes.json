@@ -87,6 +87,24 @@
       "bas": "Ce message est automatique. Vos sentiments aussi."
     },
     "legende": "Les cases",
+    "carte": {
+      "bouton": "La carte",
+      "charge": "On déplie le plan...",
+      "rate": "Plan introuvable",
+      "moi": "Moi",
+      "tout": "Tout voir",
+      "dessus": "De haut",
+      "fermer": "Fermer",
+      "liste": "Liste",
+      "toi": "TOI",
+      "aide": "Un doigt pour tourner, deux pour zoomer",
+      "touche_joueur": "Touche un joueur",
+      "touche_case": "Touche une case",
+      "valider": "Choisir %s",
+      "la_case": "la case",
+      "sur_carte": "Voir sur la carte",
+      "etages": { "1": "Le hall", "2": "L'open space", "3": "Les RH", "4": "Les tréfonds", "5": "La direction", "6": "Comptabilité" }
+    },
     "mes_chiffres": {
       "titre": "Mes chiffres", "toi": "À toi", "jeu": "En jeu", "personne": "?",
       "aucun": "Personne n'en a encore.", "tu": "Tu en as %d.", "zero": "Tu n'en as pas.", "seul": "Tu mènes !",

@@ -5,7 +5,7 @@ const lire = k => { try { return JSON.parse(localStorage.getItem('upg_' + k)); }
 let ws = null, cat = null, cfg = null, etat = null, onglet = 'profil', apercu = null, vu = 0, essai = 0, stop = false, attenteEnvoi = 0, minuterie = 0, sonde = 0;
 
 $('vue_ko').textContent = T.modele_ko; $('niv_lbl').textContent = T.difficulte; $('cv_titre').textContent = T.cv_titre; $('rubriques').prepend(...T.cv.map(([a, b]) => { const p = document.createElement('p'), s = document.createElement('span'), g = document.createElement('strong'); s.textContent = a; g.textContent = b; p.append(s, g); return p; })); $('modifier').textContent = T.modifier; $('coucou').textContent = T.coucou; $('nom').placeholder = T.nom_aide; $('nom').setAttribute('aria-label', T.nom);
-function ecran(nom) { for (const n of ['message', 'dossier']) $(n).hidden = n !== nom; if (apercu) apercu.montrer(nom === 'dossier'); }
+function ecran(nom) { for (const n of ['message', 'dossier']) $(n).hidden = n !== nom; if (apercu) apercu.montrer(nom === 'dossier' && $('carte').hidden); }
 function message(titre, texte, bouton, action) { $('msg').textContent = titre; $('msg_txt').textContent = texte || ''; $('msg_btn').hidden = !bouton; $('msg_btn').textContent = bouton || ''; $('msg_btn').onclick = action || null; ecran('message'); }
 const envoyer = m => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
 
@@ -56,7 +56,9 @@ function recevoir(m) {
     $('numero').textContent = `${T.candidat} ${m.place + 1}`; $('nom').maxLength = cat.nom_max; $('nom').value = cfg.nom;
     if (!meme) { onglets(); chargerApercu(); } panneau(); montrer();
   }
-  if (m.t === 'etat') { const avant = etat; etat = m; if (cat) couleurDuPC(avant); if (cat && cfg && (avant && avant.mode) !== m.mode) montrer(); if (cat) { etape(avant); minijeu(m); passer(m); legende(m); } }
+  if (m.t === 'etat') { const avant = etat; etat = m; if (cat) couleurDuPC(avant); if (cat && cfg && (avant && avant.mode) !== m.mode) montrer(); if (cat) { etape(avant); minijeu(m); passer(m); legende(m); carte(m); } }
+  if (m.t === 'equipe') { gens = m.l; if (c3) c3.equipe(gens, moi); }
+  if (m.t === 'carte') { plans = m; if (c3) c3.maj(m); else prevoirCarte(); if (etat && cat) carte(etat); }
   if (m.t === 'vue' && mj) mj.vue(m.v);
   if (m.t === 'h' && mj) mj.horloge(m);
 }
@@ -77,13 +79,25 @@ function mesChiffres(m) {
 $('chiffres_btn').textContent = T.mes_chiffres.titre; $('chiffres_btn').onclick = () => { $('chiffres').hidden = false; }; $('chiffres_ko').textContent = T.fermer; $('chiffres_ko').onclick = () => { $('chiffres').hidden = true; };
 $('cases_btn').textContent = T.legende; $('cases_btn').onclick = () => { $('cases').hidden = false; }; $('cases_ko').textContent = T.fermer; $('cases_ko').onclick = () => { $('cases').hidden = true; };
 function listerCases(l) { $('cases_liste').replaceChildren(...Object.entries(l).map(([k, [a, b]]) => { const [c, p] = CASES[k], r = el('span', { className: 'rond' }, p.includes('%d') ? p.replace('%d', k === 'pousse' ? 4 : 3) : el('img', { src: `/jeux/ui/case_${p}.png`, alt: '' })); r.style.background = c; return el('li', {}, r, el('div', {}, el('b', {}, a), el('p', {}, b))); })); }
+// ---------------------------------------------------------------- la carte 3D de l'etage (carte.js) ; elle sert aussi a choisir quelqu'un ou une case. Si la 3D manque, les listes restent
+let plans = null, gens = null, c3 = null, chargeC3 = null, aChoisir = null, carteVue = false, monTour = false;
+const prevoirCarte = () => chargeC3 = chargeC3 || import('/carte.js').then(x => x.creerCarte($('carte'), { textes: T.carte, cases: CASES, tenues: cat.outfit, peaux: cat.peaux, fermer: () => montrerCarte(false), choisir: q => { const b = aChoisir && aChoisir.boutons.get(q); montrerCarte(false); if (b) b.click(); } })).then(x => { c3 = x; if (gens) c3.equipe(gens, moi); c3.choix(aChoisir); if (plans) c3.maj(plans); c3.ouvrir(carteVue); }).catch(e => { console.warn('carte 3D', e); chargeC3 = { catch() { } }; montrerCarte(false); if (etat) carte(etat); });
+function montrerCarte(v) { if (v && !chargeC3) prevoirCarte(); carteVue = v; $('carte').hidden = !v; if (c3) c3.ouvrir(v); if (apercu) apercu.montrer(!v && !$('dossier').hidden && !voulu); }
+const carteMorte = () => chargeC3 && !chargeC3.then;
+function carte(m) {
+  const t = m.tour, mien = !!(t && t.moi && ['lancer', 'action'].includes(t.quoi)), choix = !!aChoisir, ok = !!plans && !carteMorte() && m.phase === 'partie' && m.mode !== 'travail' && !m.pause && !m.jeu && !(t && t.quoi === 'fin');
+  if (m.phase !== 'partie') plans = gens = null; $('carte_btn').hidden = !(ok && (choix || !$('cases_btn').hidden || (t && t.moi && t.quoi === 'lancer'))); if (carteVue && (!ok || (mien && !monTour) || (t && t.quoi === 'action' && t.moi))) montrerCarte(false); monTour = mien; $('carte_btn').classList.toggle('bas', choix); $('carte_btn').textContent = choix ? T.carte.sur_carte : T.carte.bouton;
+}
+/** Il doit choisir : la carte s'ouvre sur ceux (ou les cases) qu'il peut prendre. Sous elle, la liste habituelle : c'est son bouton qui est presse */
+function choisirSurCarte(t, boutons) { aChoisir = boutons && plans ? { titre: $('des_txt').textContent || $('des_titre').textContent, l: t.parmi.map(x => ({ ...x, detail: x.detail || '' })), parCase: ['banane', 'boucle'].includes(t.genre), boutons } : null; if (c3) c3.choix(aChoisir); if (aChoisir) { if (c3) c3.maj(plans); if (!carteMorte()) montrerCarte(true); } if (etat) carte(etat); }
+$('carte_btn').textContent = T.carte.bouton; $('carte_btn').onclick = () => montrerCarte(true);
 // ---------------------------------------------------------------- vote pour passer une scene (a la majorite)
 function passer(m) { const b = $('passer'), v = m.phase === 'partie' && !m.pause ? m.passer : null; b.hidden = !v; if (!v) return; b.disabled = v.moi; b.textContent = `${v.moi ? T.passe : T.passer}  ${v.v} / ${v.sur}`; }
 $('passer').onclick = () => { $('passer').disabled = true; envoyer({ t: 'passer' }); };
 // ---------------------------------------------------------------- mini-jeu : /jeux/socle.js prend tout l'ecran
 let mj = null, chargeMj = null, voulu = null;
 function minijeu(m) {
-  voulu = m.jeu && !m.pause ? m.jeu : null; $('jeu').hidden = !voulu; if (apercu) apercu.montrer(!voulu && !$('dossier').hidden);
+  voulu = m.jeu && !m.pause ? m.jeu : null; $('jeu').hidden = !voulu; if (apercu) apercu.montrer(!voulu && !$('dossier').hidden && $('carte').hidden);
   if (!m.jeu) { if (mj) mj.fermer(); return; }
   if (mj) { if (voulu) mj.maj(voulu, $('jeu'), envoyer); return; }
   chargeMj = chargeMj || import('/jeux/socle.js').then(x => { mj = x; if (voulu) mj.maj(voulu, $('jeu'), envoyer); }).catch(e => { console.error(e); chargeMj = null; });
@@ -103,9 +117,9 @@ function finPartie(t) {
 }
 function lancerDes(t) {
   finPartie(t && t.quoi === 'fin' ? t : null); if (t && t.quoi === 'fin') t = { quoi: 'evenement', genre: 'fin', moi: t.moi, nom: t.nom, titre: T.fin.embauche.replace('%s', t.embauche), texte: t.moi ? '' : T.fin.attends };
-  const S = $('des'); S.hidden = !t; if (t && t.quoi === 'pause_cafe') return pauseCafe(t); if (!t) { dernierTour = ''; return; }
+  const S = $('des'); S.hidden = !t; if (t && t.quoi === 'pause_cafe') return pauseCafe(t); if (!t) { dernierTour = ''; if (aChoisir) { choisirSurCarte(); montrerCarte(false); } return; }
   if (t.rappel && t.moi && navigator.vibrate) navigator.vibrate([200, 80, 200, 80, 200]);
-  const cle = JSON.stringify({ ...t, rappel: 0 }); if (cle === dernierTour) return; dernierTour = cle; geste = null;
+  const cle = JSON.stringify({ ...t, rappel: 0 }); if (cle === dernierTour) return; dernierTour = cle; geste = null; if (aChoisir) { choisirSurCarte(); montrerCarte(false); }
   S.className = ''; $('pile').onclick = null; if (['evenement', 'choix', 'vote', 'action'].includes(t.quoi)) return evenement(t);
   const D = T.des, a = t.moi && t.quoi === 'lancer', r = t.quoi === 'resultat', bonus = (t.des || [])[1];
   S.className = t.quoi + (t.moi ? ' moi' : ''); $('des_titre').textContent = r ? (t.double ? D.double : t.refus ? D.refus : t.moi ? t.nom : D.autre.replace('%s', t.nom)) : !t.moi ? D.autre.replace('%s', t.nom) : a ? D.moi : D.roule;
@@ -131,7 +145,8 @@ function demande(t) {
 function evenement(t) {
   if (t.quoi === 'action') return demande(t); const vote = t.quoi === 'vote' && !!t.parmi.length; if (vote) t = { ...t, moi: true }; const c = t.quoi === 'choix' || vote, D = T.des, P = $('pile'); $('des').className = t.quoi + ' ' + (t.genre || 'mutation') + (t.moi ? ' moi' : ''); $('fleches').hidden = true; $('des_aide').textContent = '';
   $('des_titre').textContent = c ? (t.moi ? (vote ? D.vote : D.choisis) : D.choisit.replace('%s', t.nom)) : t.titre; $('des_txt').textContent = c ? (t.moi ? D[{ restructuration: 'choisis_recul', duel: 'choisis_duel', convocation: 'choisis_convocation', banane: 'choisis_banane', boucle: 'choisis_boucle', fisc: 'choisis_fisc', vote: 'choisis_vote', denonciation: 'choisis_denonciation', vote_egal: 'choisis_vote_egal' }[t.genre] || 'choisis_txt'] : D.regarde) : t.texte || D.regarde; P.style.cssText = ''; P.className = 'parmi' + (c && t.parmi.length > 5 ? ' serre' : '');
-  P.replaceChildren(...(c && t.moi ? t.parmi : []).map(x => { const b = el('button', { type: 'button', className: 'valide' }, el('i'), el('b', {}, x.nom), el('span', {}, x.detail || (t.parmi.some(y => y.etage !== x.etage) ? D.etage.replace('%s', x.etage) + ', ' + D.case.toLowerCase() : D.case).replace('%s', x.case))); b.style.setProperty('--qui', x.couleur); b.onclick = () => { for (const y of P.children) y.disabled = true; b.className = 'pris'; envoyer({ t: 'choisir', place: x.place }); }; return b; }));
+  P.replaceChildren(...(c && t.moi ? t.parmi : []).map(x => { const b = el('button', { type: 'button', className: 'valide' }, el('i'), el('b', {}, x.nom), el('span', {}, x.detail || (t.parmi.some(y => y.etage !== x.etage) ? D.etage.replace('%s', x.etage) + ', ' + D.case.toLowerCase() : D.case).replace('%s', x.case))); b.style.setProperty('--qui', x.couleur); b.onclick = () => { for (const y of P.children) y.disabled = true; b.className = 'pris'; choisirSurCarte(); envoyer({ t: 'choisir', place: x.place }); }; return b; }));
+  if (c && t.moi) choisirSurCarte(t, new Map(t.parmi.map((x, i) => [x.place, P.children[i]])));
   if (t.chiffre >= 0) { $('des').classList.add('arrive'); P.className = 'attrape' + (t.moi || t.genre === 'fisc' ? '' : ' autre') + (t.perdu ? ' perdu' : ''); P.replaceChildren(el('img', { src: `/jeux/ui/chiffre_${t.chiffre}.webp`, alt: String(t.chiffre) })); }
   if ((t.texte || (c && t.moi)) && navigator.vibrate) navigator.vibrate([80, 60, 80]);
 }
